@@ -166,7 +166,7 @@ test.describe('Check Help With Fees task tests', () => {
 
   test(
     'Task actions for each user and task state, with Assign, Unassign and Cancel',
-    { tag: ['@waTasks', '@preview'] },
+    { tag: ['@waTasks'] },
     async ({ loginPage, manageCaseDashboardPage, caseDetailsPage, taskUiChecks }) => {
       test.setTimeout(15 * 60 * 1000);
       const sessionPages = { loginPage, manageCaseDashboardPage };
@@ -246,7 +246,7 @@ test.describe('Check Help With Fees task tests', () => {
 
   test(
     'Each Next steps event completes the task and moves the case to the right state',
-    { tag: ['@waTasks', '@preview'] },
+    { tag: ['@waTasks'] },
     async ({ loginPage, manageCaseDashboardPage, caseDetailsPage, taskUiChecks }) => {
       test.setTimeout(10 * 60 * 1000);
       // One case per event, because each event completes the task.
@@ -270,7 +270,7 @@ test.describe('Check Help With Fees task tests', () => {
 
   test(
     'No task is created when the case is submitted with a fee account',
-    { tag: ['@waTasks', '@preview'] },
+    { tag: ['@waTasks'] },
     async ({ loginPage, manageCaseDashboardPage, caseDetailsPage, taskUiChecks }) => {
       const caseId = await ConsentedCaseFactory.createConsentedCaseSubmittedWithFeeAccount();
 

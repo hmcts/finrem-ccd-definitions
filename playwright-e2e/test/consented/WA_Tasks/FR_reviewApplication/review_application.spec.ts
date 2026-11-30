@@ -55,7 +55,7 @@ test.describe('Review Application task tests', () => {
       if (reassignScenario.loginGroup === loginGroup) {
         test(
           'Lead judge reassigns their task to another judge',
-          { tag: ['@waTasks', '@preview'] },
+          { tag: ['@waTasks'] },
           async ({ judgeSession, reviewApplicationTask, taskUiChecks, manageCaseDashboardPage }) => {
             const { leadJudge, recipient } = reassignScenario;
             test.skip(!leadJudge.email || !recipient.email || !leadJudge.password, SKIP_REASON);
