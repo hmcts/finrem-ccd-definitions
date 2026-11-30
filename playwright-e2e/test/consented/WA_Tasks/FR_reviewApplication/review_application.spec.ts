@@ -115,7 +115,7 @@ test.describe('Review Application task tests', () => {
               await reviewApplicationTask.completeAndCheckClosed(
                 APPLICATION_NOT_APPROVED,
                 user,
-                CaseState.AwaitingResponse
+                CaseState.ConsentOrderNotApproved
               );
             });
 

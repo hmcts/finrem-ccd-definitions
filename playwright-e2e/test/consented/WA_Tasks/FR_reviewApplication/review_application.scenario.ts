@@ -24,8 +24,7 @@ export const CaseState = {
   // Referred to Judge. Mark as done and Cancel task leave the case here.
   AwaitingJudicialResponse: 'Awaiting Judicial Response',
   ConsentOrderApproved: 'Consent Order Approved',
-  // Application Not Approved (FR_orderRefusal) leaves the case here.
-  AwaitingResponse: 'Awaiting Response'
+  ConsentOrderNotApproved: 'Consent Order Not Approved'
 } as const;
 
 export const reviewApplication = defineTaskScenario({
@@ -131,7 +130,7 @@ export const reviewApplicationUserScenarios = [
   {
     user: { ...lopez, role: 'leadJudge' },
     completionAction: APPLICATION_NOT_APPROVED,
-    expectedState: CaseState.AwaitingResponse,
+    expectedState: CaseState.ConsentOrderNotApproved,
     courtReplacements: londonCourtReplacements,
     loginGroup: JudgeLoginGroup.London,
     // Every re-review test first refuses the application with Application
