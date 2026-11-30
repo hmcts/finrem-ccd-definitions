@@ -11,6 +11,8 @@ import {
   processApprovedOrderUserScenarios
 } from './process_approved_order.scenario.ts';
 import {TaskName} from '../../../../pages/WAtasks/TaskTypes.ts';
+import {ConsentedEvents} from "../../../../config/case-data.ts";
+import {UPLOAD_APPROVED_ORDER} from "../../../../pages/WAtasks/ReviewApplicationTask.ts";
 
 const TASK_NAME = processApprovedOrder.taskName;
 type LoginCredentials = {
@@ -49,6 +51,7 @@ test.describe('Process approve order task tests', () => {
         loginPage,
         manageCaseDashboardPage,
         approveApplicationPage,
+        caseDetailsPage,
         amendFinalOrderPage,
         taskUiChecks
       }) => {
@@ -79,6 +82,8 @@ test.describe('Process approve order task tests', () => {
         await test.step(`${user.name} can see and assign the task`, async () => {
           await loginAndOpenCase(user, caseId, sessionPages);
           await taskUiChecks.closeTask(TaskName.CheckHelpWithFees, 'Mark as done');
+
+          await taskUiChecks.selectTaskNextStep(UPLOAD_APPROVED_ORDER);
           await approveApplicationPage.completeUploadApprovedOrder({
             subjectToDecreeAbsolute: false,
             servePensionProvider: false,
@@ -86,6 +91,8 @@ test.describe('Process approve order task tests', () => {
             judgeName: "Test",
             fileName: `approved-order-${Date.now()}.pdf`
           });
+          await caseDetailsPage.checkHasBeenUpdated(ConsentedEvents.uploadApprovedOrder.listItem);
+
           await taskUiChecks.closeTask(TaskName.CheckAndIssueApplication, 'Mark as done');
 
           await taskUiChecks.assertTaskUI(
@@ -123,6 +130,7 @@ test.describe('Process approve order task tests', () => {
       loginPage,
       manageCaseDashboardPage,
       approveApplicationPage,
+      caseDetailsPage,
       taskUiChecks
     }) => {
       test.setTimeout(15 * 60 * 1000);
@@ -134,6 +142,8 @@ test.describe('Process approve order task tests', () => {
       const caseId = await ConsentedCaseFactory
         .createConsentedCaseUpToApplicationPaymentSubmission();
       await taskUiChecks.closeTask(TaskName.CheckHelpWithFees, 'Mark as done');
+
+      await taskUiChecks.selectTaskNextStep(UPLOAD_APPROVED_ORDER);
       await approveApplicationPage.completeUploadApprovedOrder({
         subjectToDecreeAbsolute: false,
         servePensionProvider: false,
@@ -141,6 +151,8 @@ test.describe('Process approve order task tests', () => {
         judgeName: "Test",
         fileName: `approved-order-${Date.now()}.pdf`
       });
+      await caseDetailsPage.checkHasBeenUpdated(ConsentedEvents.uploadApprovedOrder.listItem);
+
       await taskUiChecks.closeTask(TaskName.CheckAndIssueApplication, 'Mark as done');
 
       await test.step('Team Leader assigns the task to themselves', async () => {
