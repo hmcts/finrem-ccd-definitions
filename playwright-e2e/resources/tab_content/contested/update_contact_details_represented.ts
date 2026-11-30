@@ -39,7 +39,7 @@ export const contestedUpdateContactDetailsRespondentRepresentedAddressChangeTabD
       { tabItem: 'Solicitor’s name', value: 'Sauron' },
       { tabItem: 'Solicitor’s firm', value: 'Mnt Doom Sols' },
       'Respondent’s Solicitor’s Contact Details',
-      { tabItem: 'Building and Street', value: envTestData.APP_SOL_BUILDING_STREET },
+      { tabItem: 'Building and Street', value: envTestData.RESP_SOL_STREET_NUMBER},
       { tabItem: 'Town or City', value: envTestData.RESP_SOL_TOWN_CITY },
       { tabItem: 'Postcode/Zipcode', value: envTestData.RESP_SOL_POSTCODE },
       { tabItem: 'Country', value: 'United Kingdom' },
