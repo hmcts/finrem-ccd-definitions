@@ -11,8 +11,8 @@ import {
   processApprovedOrderUserScenarios
 } from './process_approved_order.scenario.ts';
 import {TaskName} from '../../../../pages/WAtasks/TaskTypes.ts';
-import {ConsentedEvents} from "../../../../config/case-data.ts";
-import {UPLOAD_APPROVED_ORDER} from "../../../../pages/WAtasks/ReviewApplicationTask.ts";
+import {ConsentedEvents} from '../../../../config/case-data.ts';
+import {UPLOAD_APPROVED_ORDER} from '../../../../pages/WAtasks/ReviewApplicationTask.ts';
 
 const TASK_NAME = processApprovedOrder.taskName;
 type LoginCredentials = {
@@ -87,8 +87,8 @@ test.describe('Process approve order task tests', () => {
           await approveApplicationPage.completeUploadApprovedOrder({
             subjectToDecreeAbsolute: false,
             servePensionProvider: false,
-            judgeTitle: "Test",
-            judgeName: "Test",
+            judgeTitle: 'Test',
+            judgeName: 'Test',
             fileName: `approved-order-${Date.now()}.pdf`
           });
           await caseDetailsPage.checkHasBeenUpdated(ConsentedEvents.uploadApprovedOrder.listItem);
@@ -147,8 +147,8 @@ test.describe('Process approve order task tests', () => {
       await approveApplicationPage.completeUploadApprovedOrder({
         subjectToDecreeAbsolute: false,
         servePensionProvider: false,
-        judgeTitle: "Test",
-        judgeName: "Test",
+        judgeTitle: 'Test',
+        judgeName: 'Test',
         fileName: `approved-order-${Date.now()}.pdf`
       });
       await caseDetailsPage.checkHasBeenUpdated(ConsentedEvents.uploadApprovedOrder.listItem);
