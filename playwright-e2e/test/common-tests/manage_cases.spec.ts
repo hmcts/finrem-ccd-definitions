@@ -27,4 +27,3 @@ test.describe('Confidentiality of cases', () => {
     }
   );
 });
-
