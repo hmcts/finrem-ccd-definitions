@@ -60,7 +60,13 @@ test.describe('Process approve order task tests', () => {
           manageCaseDashboardPage
         };
         const caseId = await ConsentedCaseFactory
-          .createConsentedCaseUpToApplicationPaymentSubmission();
+          .createConsentedCaseUpToApplicationPaymentSubmission([
+            {
+              action: 'replace',
+              key: 'natureOfApplication2',
+              value: 'Pension Sharing Order'
+            }
+          ]);
 
         const completeTask = async (
           action: TaskCompletionAction
@@ -140,7 +146,13 @@ test.describe('Process approve order task tests', () => {
         manageCaseDashboardPage
       };
       const caseId = await ConsentedCaseFactory
-        .createConsentedCaseUpToApplicationPaymentSubmission();
+          .createConsentedCaseUpToApplicationPaymentSubmission([
+            {
+              action: 'replace',
+              key: 'natureOfApplication2',
+              value: 'Pension Sharing Order'
+            }
+          ]);
       await taskUiChecks.closeTask(TaskName.CheckHelpWithFees, 'Mark as done');
 
       await taskUiChecks.selectTaskNextStep(UPLOAD_APPROVED_ORDER);
