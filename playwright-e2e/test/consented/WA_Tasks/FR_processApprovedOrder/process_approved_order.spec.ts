@@ -10,7 +10,7 @@ import {
   processApprovedOrder,
   processApprovedOrderUserScenarios
 } from './process_approved_order.scenario.ts';
-import {TaskName} from '../../../../pages/WAtasks/TaskTypes.ts';
+import {TaskCompletionEventName, TaskName} from '../../../../pages/WAtasks/TaskTypes.ts';
 import {ConsentedEventApi} from '../../../../data-utils/api/consented/ConsentedEventApi.ts';
 
 const TASK_NAME = processApprovedOrder.taskName;
@@ -84,7 +84,7 @@ test.describe('Process approve order task tests', () => {
 
         await test.step(`${user.name} can see and assign the task`, async () => {
           await loginAndOpenCase(user, caseId, sessionPages);
-          await taskUiChecks.closeTask(TaskName.CheckHelpWithFees, 'Mark as done');
+          await taskUiChecks.submitTask(TaskName.CheckHelpWithFees, TaskCompletionEventName.HWFAcceptedAndIssue);
           await ConsentedEventApi.caseworkerUploadApprovedOrder(caseId);
           await taskUiChecks.closeTask(TaskName.CheckAndIssueApplication, 'Mark as done');
 
@@ -131,14 +131,14 @@ test.describe('Process approve order task tests', () => {
         manageCaseDashboardPage
       };
       const caseId = await ConsentedCaseFactory
-        .createConsentedCaseUpToApplicationPaymentSubmission([
-          {
-            action: 'replace',
-            key: 'natureOfApplication2',
-            value: 'Pension Sharing Order'
-          }
-        ]);
-      await taskUiChecks.closeTask(TaskName.CheckHelpWithFees, 'Mark as done');
+          .createConsentedCaseUpToApplicationPaymentSubmission([
+            {
+              action: 'replace',
+              key: 'natureOfApplication2',
+              value: 'Pension Sharing Order'
+            }
+          ]);
+      await taskUiChecks.submitTask(TaskName.CheckHelpWithFees, TaskCompletionEventName.HWFAcceptedAndIssue);
       await ConsentedEventApi.caseworkerUploadApprovedOrder(caseId);
       await taskUiChecks.closeTask(TaskName.CheckAndIssueApplication, 'Mark as done');
 
