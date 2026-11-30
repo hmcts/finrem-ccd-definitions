@@ -57,10 +57,17 @@ export class TaskUiChecks {
   /**
    * Asserts the expected actions are shown. By default every other action must be
    * hidden; pass checkOthersHidden: false to only check the expected ones.
+   * Actions in notChecked are skipped entirely (neither visible nor hidden is asserted).
    */
   async assertOnlyManagementActions(
     actions: readonly TaskManagementAction[],
-    { checkOthersHidden = true }: { checkOthersHidden?: boolean } = {}
+    {
+      checkOthersHidden = true,
+      notChecked = []
+    }: {
+      checkOthersHidden?: boolean;
+      notChecked?: readonly TaskManagementAction[];
+    } = {}
   ): Promise<void> {
     const manageSection = this.getManageSection();
 
@@ -148,7 +155,7 @@ export class TaskUiChecks {
     userName: string,
     userEmail: string
   ): Promise<void> {
-    await this.chooseUserForTask('Assign task', 'Assign', userName, userEmail);
+    await this.chooseUserForTask('Assign task', 'Assign', userName, userEmail, 'CTSC');
   }
 
   async reassignTaskToUser(
@@ -156,14 +163,15 @@ export class TaskUiChecks {
     userEmail: string,
     roleType: 'CTSC' | 'Judicial' = 'CTSC'
   ): Promise<void> {
-    await this.chooseUserForTask('Reassign task', 'Reassign', userName, userEmail);
+    await this.chooseUserForTask('Reassign task', 'Reassign', userName, userEmail, roleType);
   }
 
   private async chooseUserForTask(
     actionName: 'Assign task' | 'Reassign task',
     confirmButtonName: 'Assign' | 'Reassign',
     userName: string,
-    userEmail: string
+    userEmail: string,
+    roleType: 'CTSC' | 'Judicial'
   ): Promise<void> {
     const actionLink = this.getManageSection().getByText(
       actionName,

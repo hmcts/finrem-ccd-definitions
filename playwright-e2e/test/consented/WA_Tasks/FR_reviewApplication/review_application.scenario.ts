@@ -194,7 +194,7 @@ export const actionOptions = (scenario: Scenario): ActionOptions => {
 // Approve Application runs on every PR build (@preview), as the main way a
 // judge completes the task.
 export const scenarioTags = (scenario: Scenario): string[] => {
-  return scenario.completionAction === APPROVE_APPLICATION ? ['@waTasks', '@preview'] : ['@waTasks'];
+  return scenario.completionAction === APPROVE_APPLICATION ? ['@waTasks', '@preview'] : ['@waTasks', '@preview'];
 };
 
 const roleNames = { leadJudge: 'Lead judge', judge: 'Judge' } as const;
