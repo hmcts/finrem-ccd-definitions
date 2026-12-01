@@ -516,8 +516,7 @@
     "PreConditionState(s)": "*",
     "PostConditionState": "*",
     "SecurityClassification": "Public",
-    "ShowSummary": "Y",
-    "ShowEventNotes": "Y"
+    "ShowSummary": "Y"
   },
   {
     "LiveFrom": "01/01/2017",
@@ -740,8 +739,8 @@
     "LiveFrom": "13/12/2019",
     "CaseTypeID": "FinancialRemedyContested",
     "ID": "FR_consentOrder",
-    "Name": "Consent Order",
-    "Description": "Consent Order",
+    "Name": "Final Consent Order",
+    "Description": "Final Consent Order",
     "DisplayOrder": 115,
     "PreConditionState(s)": "applicationIssued;gateKeepingAndAllocation;schedulingAndHearing;caseFileSubmitted;close;consentProcess;awaitingJudiciaryResponse;consentOrderApproved;consentOrderNotApproved;consentOrderMade;caseWorkerReview;judgeDraftOrder;solicitorDraftOrder;reviewOrder;draftOrderNotApproved;scheduleRaiseDirectionsOrder;orderDrawn;orderSent;consentedOrderSubmitted;awaitingJudiciaryResponseConsent;consentedOrderAssignJudge;consentedOrderApproved;responseReceived;consentedOrderNotApproved;generalApplication;generalApplicationAwaitingJudiciaryResponse;generalApplicationOutcome;prepareForHearing",
     "PostConditionState": "consentedOrderSubmitted",
@@ -1375,11 +1374,11 @@
     "ShowEventNotes": "Y"
   },
   {
-    "LiveFrom": "28/02/2025",
+    "LiveFrom": "21/07/2026",
     "CaseTypeID": "FinancialRemedyContested",
-    "ID": "FR_manageExpressCase",
+    "ID": "FR_manageExpressCase_v2",
     "Name": "Manage Express Case",
-    "Description": "Remove a case from the Express Pilot",
+    "Description": "Manage whether a case is in the Express Pilot",
     "DisplayOrder": 157,
     "PreConditionState(s)": "*",
     "PostConditionState": "*",
@@ -1471,6 +1470,7 @@
     "CallBackURLAboutToStartEvent": "${CCD_DEF_COS_URL}/case-orchestration/ccdAboutToStartEvent",
     "CallBackURLAboutToSubmitEvent": "${CCD_DEF_COS_URL}/case-orchestration/ccdAboutToSubmitEvent",
     "CallBackURLSubmittedEvent": "${CCD_DEF_COS_URL}/case-orchestration/ccdSubmittedEvent",
+    "RetriesTimeoutURLSubmittedEvent": "0",
     "ShowSummary": "Y",
     "ShowEventNotes": "N"
   },
@@ -1483,5 +1483,19 @@
     "PostConditionState": "*",
     "SecurityClassification": "Public",
     "CallBackURLAboutToSubmitEvent": "${CCD_DEF_COS_URL}/case-orchestration/ccdAboutToSubmitEvent"
+  },
+  {
+    "LiveFrom": "01/01/2017",
+    "CaseTypeID": "${CCD_DEF_CASE_TYPE_ID}",
+    "ID": "FR_close",
+    "Name": "Close Case",
+    "Description": "Close Case",
+    "DisplayOrder": 101,
+    "CallBackURLAboutToSubmitEvent": "${CCD_DEF_COS_URL}/case-orchestration/ccdAboutToSubmitEvent",
+    "PreConditionState(s)": "*",
+    "PostConditionState": "close",
+    "SecurityClassification": "Public",
+    "ShowSummary": "N",
+    "ShowEventNotes": "Y"
   }
 ]

@@ -61,6 +61,10 @@ export const CommonEvents: Record<string, CaseEvent> = {
     listItem: "Update Contact Details",
     ccdCallback: "FR_updateCaseDetailsSolicitor"
   },
+  attachScannedDocs: {
+    listItem: "Attach scanned docs",
+    ccdCallback: "attachScannedDocs"
+  }
 };
 
 // Consented Events
@@ -85,9 +89,33 @@ export const ConsentedEvents: Record<string, CaseEvent> = {
     listItem: "Upload Approved Order",
     ccdCallback: "FR_uploadApprovedOrder"
   },
+  orderRefusal: {
+    listItem: "Application Not Approved",
+    ccdCallback: "FR_orderRefusal"
+  },
+  sendRefusedOrder: {
+    listItem: "Send Order",
+    ccdCallback: "FR_sendOrder"
+  },
+  respondToOrder: {
+    listItem: "Respond To Order",
+    ccdCallback: "FR_respondToOrder"
+  },
+  assignToJudgeFromRespondToOrder: {
+    listItem: "Assign To Judge",
+    ccdCallback: "FR_referToJudgeFromRespondToOrder"
+  },
   updateFrCourtInfo: {
     listItem: "Update FR Court Info",
     ccdCallback: "FR_updateCourtInfo"
+  },
+  hwfFeeAccountDebited: {
+    listItem: "Fee Account Debited",
+    ccdCallback: "FR_paymentMadeFromHWF"
+  },
+  awaitingPaymentResponseFromHWF: {
+    listItem: "Awaiting Payment Response",
+    ccdCallback: "FR_awaitingPaymentResponseFromHWF"
   },
   // Common events
   createFlag: CommonEvents.createFlag,
@@ -119,11 +147,11 @@ export const ContestedEvents: Record<string, CaseEvent> = {
   },
   manageExpressCase: {
     listItem: "Manage Express Case",
-    ccdCallback: "FR_manageExpressCase"
+    ccdCallback: "FR_manageExpressCase_v2"
   },
   giveAllocationDirection: {
     listItem: "Give Allocation Directions",
-    ccdCallback: "FR_giveAllocationDirections"
+    ccdCallback: "FR_giveAllocationDirectionsV2"
   },
   amendPaperApplicationDetails: {
     listItem: "Amend Application Details",
@@ -202,7 +230,7 @@ export const ContestedEvents: Record<string, CaseEvent> = {
     ccdCallback: "FR_submitUploadedCaseFiles"
   },
   consentOrder: {
-    listItem: "Consent Order",
+    listItem: "Final Consent Order",
     ccdCallback: "FR_consentOrder"
   },
   createGeneralOrderConsent: {
@@ -260,7 +288,9 @@ export const PayloadPath = {
     // Payload Submissions
     applicationPaymentSubmission: "./playwright-e2e/resources/payload/consented/solicitor/case-submission.json",
     issueApplication: "./playwright-e2e/resources/payload/consented/caseworker/issue-application.json",
-    createFlag: "./playwright-e2e/resources/payload/consented/caseworker/create-flag.json"
+    createFlag: "./playwright-e2e/resources/payload/consented/caseworker/create-flag.json",
+    respondToOrder: "./playwright-e2e/resources/payload/consented/solicitor/respond-to-order.json",
+    assignToJudgeFromRespondToOrder: "./playwright-e2e/resources/payload/consented/caseworker/assign-to-judge-from-respond-to-order.json"
   },
   Contested: {
     // Base case data
@@ -290,6 +320,8 @@ export const PayloadPath = {
     manageBarristerAddIntervenerBarrister: "./playwright-e2e/resources/payload/contested/caseworker/manage-barristers/add-intervener-barrister.json",
     agreedDraftOrderApplicant: "./playwright-e2e/resources/payload/contested/caseworker/upload-draft-orders/agreed-draft-orders-applicant.json",
     manageHearingAddHearing: "./playwright-e2e/resources/payload/contested/caseworker/manage-hearing/add-a-hearing/add-a-hearing.json",
-    manageCaseDocumentsAddDoc: "./playwright-e2e/resources/payload/contested/supercaseworker/manage-case-documents-add.json"
+    manageCaseDocumentsAddDoc: "./playwright-e2e/resources/payload/contested/supercaseworker/manage-case-documents-add.json",
+    amendApplicationDetailsExpressEnrolled: "./playwright-e2e/resources/payload/contested/solicitor/amend-application-details/amend-application-details-express-enrolled.json",
+    amendApplicationDetailsLeaveExpress: "./playwright-e2e/resources/payload/contested/solicitor/amend-application-details/amend-application-details-leave-express.json"
   }
 } as const;

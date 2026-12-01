@@ -69,7 +69,7 @@ async function verifyDifferentActorsForCFV(
   }
 }
 
-test.describe('Contested - Manage Hearings', { tag: ['@MH'] }, () => {
+test.describe('Contested - Manage Hearings', { tag: ['@ManageHearings'] }, () => {
 
   test(
     'Contested - Assert validations - Manage Hearings - Pre-Trial Review (PTR)', {
@@ -82,7 +82,7 @@ test.describe('Contested - Manage Hearings', { tag: ['@MH'] }, () => {
 
       // Login as caseworker and navigate to case
       await manageCaseDashboardPage.visit();
-      await loginPage.loginWaitForPath(config.caseWorker.email, config.caseWorker.password, config.manageCaseBaseURL, config.loginPaths.worklist);
+      await loginPage.loginCaseworker();
       await manageCaseDashboardPage.navigateToCase(caseId);
       console.info(`Navigated to case with ID: ${caseId}`);
 
@@ -173,7 +173,7 @@ test.describe('Contested - Manage Hearings', { tag: ['@MH'] }, () => {
 
         // Login as caseworker and navigate to case
         await manageCaseDashboardPage.visit();
-        await loginPage.loginWaitForPath(config.caseWorker.email, config.caseWorker.password, config.manageCaseBaseURL, config.loginPaths.worklist);
+        await loginPage.loginCaseworker();
         await manageCaseDashboardPage.navigateToCase(caseId);
         console.info(`Navigated to case with ID: ${caseId}`);
 
@@ -247,12 +247,7 @@ test.describe('Contested - Manage Hearings', { tag: ['@MH'] }, () => {
       await test.step('Login as caseworker and open case', async () => {
         await manageCaseDashboardPage.visit();
 
-        await loginPage.loginWaitForPath(
-          config.caseWorker.email,
-          config.caseWorker.password,
-          config.manageCaseBaseURL,
-          config.loginPaths.worklist
-        );
+        await loginPage.loginCaseworker();
 
         await manageCaseDashboardPage.navigateToCase(caseId);
 
@@ -405,7 +400,7 @@ test.describe('Contested - Manage Hearings', { tag: ['@MH'] }, () => {
 
       // Login as caseworker and navigate to case
       await manageCaseDashboardPage.visit();
-      await loginPage.loginWaitForPath(config.caseWorker.email, config.caseWorker.password, config.manageCaseBaseURL, config.loginPaths.worklist);
+      await loginPage.loginCaseworker();
       await manageCaseDashboardPage.navigateToCase(caseId);
 
       // Assert state is now Prepare For Hearing

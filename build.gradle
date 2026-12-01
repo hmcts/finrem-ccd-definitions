@@ -19,14 +19,6 @@ java {
     }
 }
 
-repositories {
-    mavenLocal()
-    maven {
-        url = "https://pkgs.dev.azure.com/hmcts/Artifacts/_packaging/hmcts-lib/maven/v1"
-    }
-    gradlePluginPortal()
-}
-
 // region static code analysis
 
 pmd {
@@ -42,7 +34,7 @@ pmd {
 // region test coverage
 
 jacoco {
-    toolVersion = "0.8.15"
+    toolVersion = "0.8.16"
 }
 
 jacocoTestReport {
@@ -71,17 +63,19 @@ tasks.withType(Test) {
 
 dependencies {
     testImplementation group: 'org.slf4j', name: 'slf4j-api', version: '2.0.17'
-    testImplementation group: 'com.github.hmcts', name: 'befta-fw', version: '9.2.7'
+    testImplementation group: 'com.github.hmcts', name: 'befta-fw', version: '9.2.9'
     testImplementation group: 'org.springframework', name: 'spring-web', version: '7.0.7'
 
-    testImplementation(platform(group: 'org.junit', name: 'junit-bom', version: '5.14.3'))
+    testImplementation(platform(group: 'org.junit', name: 'junit-bom', version: '5.14.4'))
     testImplementation group: 'org.junit.jupiter', name: 'junit-jupiter'
 
     testImplementation group: 'com.fasterxml.jackson.core', name: 'jackson-databind', version: '2.21.3'
     testImplementation group: 'commons-io', name: 'commons-io', version: '2.21.0'
     testImplementation group: 'org.assertj', name: 'assertj-core', version: '3.27.7'
 
+    testRuntimeOnly('ch.qos.logback:logback-core:1.5.32')
+    testRuntimeOnly('ch.qos.logback:logback-classic:1.5.32')
     testRuntimeOnly group: 'org.glassfish', name: 'jakarta.el', version: '4.0.2'
-    testCompileOnly group: 'org.projectlombok', name: 'lombok', version: '1.18.44'
-    testAnnotationProcessor group: 'org.projectlombok', name: 'lombok', version: '1.18.44'
+    testCompileOnly group: 'org.projectlombok', name: 'lombok', version: '1.18.48'
+    testAnnotationProcessor group: 'org.projectlombok', name: 'lombok', version: '1.18.48'
 }

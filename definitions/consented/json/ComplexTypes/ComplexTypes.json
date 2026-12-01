@@ -318,13 +318,24 @@
     "SecurityClassification": "Public"
   },
   {
+    "LiveFrom": "28/10/2026",
+    "ID": "FR_orderRefusal",
+    "ListElementCode": "orderRefusalV2",
+    "FieldType": "MultiSelectList",
+    "FieldTypeParameter": "FR_ms_OrderRefusalV2",
+    "ElementLabel": "Reason for Refusal",
+    "HintText": "Please tick all boxes that apply",
+    "SecurityClassification": "Public"
+  },
+  {
     "LiveFrom": "01/01/2017",
     "ID": "FR_orderRefusal",
     "ListElementCode": "orderRefusalOther",
     "FieldType": "TextArea",
     "ElementLabel": "Other (please specify)",
     "HintText": "If Other was ticked please provide details",
-    "SecurityClassification": "Public"
+    "SecurityClassification": "Public",
+    "Publish": "${CCD_DEF_PUBLISH}"
   },
   {
     "LiveFrom": "01/01/2017",
@@ -676,12 +687,14 @@
     "SecurityClassification": "Public"
   },
   {
-    "LiveFrom": "01/01/2017",
+    "LiveFrom": "29/06/2026",
     "ID": "FR_GeneralEmailDocument",
-    "ListElementCode": "generalEmailUploadedDocument",
-    "FieldType": "Document",
-    "ElementLabel": "Upload Document",
-    "SecurityClassification": "Public"
+    "ListElementCode": "generalEmailUploadedDocuments",
+    "FieldType": "Collection",
+    "FieldTypeParameter": "Document",
+    "ElementLabel": "Upload Document(s)",
+    "SecurityClassification": "Public",
+    "Searchable": "N"
   },
   {
     "LiveFrom": "01/01/2017",
@@ -1167,7 +1180,19 @@
     "FieldTypeParameter": "FR_ms_OrderRefusal",
     "ElementLabel": "Reason for Refusal",
     "HintText": "Please tick all boxes that apply",
-    "SecurityClassification": "Public"
+    "SecurityClassification": "Public",
+    "Publish": "${CCD_DEF_PUBLISH}"
+  },
+  {
+    "LiveFrom": "28/10/2026",
+    "ID": "FR_orderRefusalOrder",
+    "ListElementCode": "orderRefusalV2",
+    "FieldType": "MultiSelectList",
+    "FieldTypeParameter": "FR_ms_OrderRefusalV2",
+    "ElementLabel": "Reason for Refusal",
+    "HintText": "Please tick all boxes that apply",
+    "SecurityClassification": "Public",
+    "Publish": "${CCD_DEF_PUBLISH}"
   },
   {
     "LiveFrom": "01/01/2017",

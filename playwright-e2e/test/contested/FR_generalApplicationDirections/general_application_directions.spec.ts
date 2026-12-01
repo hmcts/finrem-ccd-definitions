@@ -1,5 +1,4 @@
 import {test} from '../../../fixtures/fixtures.ts';
-import config from '../../../config/config.ts';
 import {ContestedCaseFactory} from '../../../data-utils/factory/contested/ContestedCaseFactory.ts';
 import {ContestedEvents} from '../../../config/case-data.ts';
 import {YesNoRadioEnum} from '../../../pages/helpers/enums/RadioEnums.ts';
@@ -14,7 +13,7 @@ import {
 
 async function loginAsCaseWorker(caseId: string, manageCaseDashboardPage: any, loginPage: any): Promise<void> {
   await manageCaseDashboardPage.visit();
-  await loginPage.loginWaitForPath(config.caseWorker.email, config.caseWorker.password, config.manageCaseBaseURL, config.loginPaths.worklist);
+  await loginPage.loginCaseworker();
   await manageCaseDashboardPage.navigateToCase(caseId);
 }
 
@@ -58,10 +57,10 @@ async function performNewGeneralApplicationDirectionsFlowWithHearing(
   await generalApplicationDirectionsPage.navigateSubmit();
 }
 
-test.describe('Contested - General Application Directions (MH)', () => {
+test.describe('Contested - General Application Directions (MH)', { tag: ['@ManageHearings'] }, () => {
   test(
     'General Application Directions (MH) with hearing',
-    { tag: ['@MH'] },
+    { tag: [] },
     async ({
       loginPage,
       manageCaseDashboardPage,
@@ -86,7 +85,7 @@ test.describe('Contested - General Application Directions (MH)', () => {
 
   test(
     'Paper case - General Application Directions (MH) with hearing ',
-    { tag: ['@MH'] },
+    { tag: [] },
     async ({
       loginPage,
       manageCaseDashboardPage,

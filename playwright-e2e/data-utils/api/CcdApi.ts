@@ -7,6 +7,8 @@ import {getServiceToken, getUserId, getUserToken} from './TokenHelperApi.ts';
 import {AxiosResponse} from 'axios';
 import {updateJsonFileWithEnvValues} from '../test_data/JsonEnvValReplacer.ts';
 import config from '../../config/config.ts';
+import {useCaseDocument} from '../test_data/CaseDocumentReplacer.ts';
+import type {CaseDocument} from './DocumentClient.ts';
 
 const ccdApiUrl = config.ccdDataStoreApi;
 
@@ -55,13 +57,15 @@ export class CcdApi {
     dataLocation: string,
     caseType: string,
     eventId: string,
-    dataModifications: ReplacementAction[] = []
+    dataModifications: ReplacementAction[] = [],
+    // When given, replaces the shared test document in the case data.
+    caseDocument?: CaseDocument
   ): Promise<string> {
     if (!process.env.CI) {
       console.info('Creating CCD case with event %s...', eventId);
     }
     const authToken = await getUserToken(userName, password);
-    const userId = await getUserId(authToken, userName);
+    const userId = await getUserId(userName);
     const serviceToken = await getServiceToken();
 
     const ccdStartCasePath = `/caseworkers/${userId}/jurisdictions/DIVORCE/case-types/${caseType}/event-triggers/${eventId}/token`;
@@ -78,6 +82,9 @@ export class CcdApi {
     const data = updateJsonFileWithEnvValues(rawData);
 
     this.makeModifications(dataModifications, data);
+    if (caseDocument) {
+      useCaseDocument(data, caseDocument);
+    }
 
     const payload = {
       data,
@@ -108,14 +115,16 @@ export class CcdApi {
     caseType: string,
     eventId: string,
     dataLocation: string,
-    replacements: ReplacementAction[] = []
+    replacements: ReplacementAction[] = [],
+    // When given, replaces the shared test document in the event data.
+    caseDocument?: CaseDocument
   ): Promise<any> {
     if (!process.env.CI) {
       console.info('Updating CCD case id %s with event %s...', caseId, eventId);
     }
 
     const authToken = await getUserToken(userName, password);
-    const userId = await getUserId(authToken, userName);
+    const userId = await getUserId(userName);
     const serviceToken = await getServiceToken();
 
     const ccdStartEventPath = `/caseworkers/${userId}/jurisdictions/DIVORCE/case-types/${caseType}/cases/${caseId}/event-triggers/${eventId}/token`;
@@ -136,6 +145,9 @@ export class CcdApi {
 
     // Apply the key-based mutations
     this.makeModifications(replacements, updatedDataObj);
+    if (caseDocument) {
+      useCaseDocument(updatedDataObj, caseDocument);
+    }
 
     const payload = {
       data: updatedDataObj,
@@ -185,7 +197,7 @@ export class CcdApi {
     }
 
     const authToken = await getUserToken(userName, password);
-    const userId = await getUserId(authToken, userName);
+    const userId = await getUserId(userName);
     const serviceToken = await getServiceToken();
 
     const ccdStartEventPath = `/caseworkers/${userId}/jurisdictions/DIVORCE/case-types/${caseType}/cases/${caseId}/event-triggers/${eventId}/token`;

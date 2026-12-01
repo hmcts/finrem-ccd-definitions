@@ -31,32 +31,75 @@ export class CaseDetailsPage {
   }
 
   public async selectHeader(header: string): Promise<void> {
-    const tabHeader = this.page.getByRole('tab', { name: header });
+    const tabHeader = this.page.getByRole('tab', { name: header, exact: true });
 
     await expect(tabHeader).toBeVisible();
     await tabHeader.click();
   }
 
-  async selectNextStep(event: CaseEvent) {
-    const maxRetries = 5;
-    for (let attempt = 1; attempt <= maxRetries; attempt++) {
-      await this.page.waitForLoadState();
-      await this.goButton.isVisible();
+
+ 
+  async selectNextStep(event: CaseEvent): Promise<void> {
+    const maxAttempts = 2;
+
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       await expect(this.selectNextStepDropDown).toBeVisible();
+      await this.assertEventExistsInNextStepList(event.listItem);
       await this.selectNextStepDropDown.selectOption(event.listItem);
-      if (attempt === 3) { // if go button click fails multiple times, reload the page
-        await this.page.reload();
-        await this.page.waitForLoadState();
-        await this.goButton.isVisible();
-        await this.selectNextStepDropDown.selectOption(event.listItem);
-      }
-      await this.goButton.click({ clickCount: 3, force: true });
-      try {
-        await this.page.waitForURL(`**/${event.ccdCallback}/**`, { timeout: 12000 });
+
+      const currentUrl = this.page.url();
+
+      console.log(
+        `[CaseDetailsPage] Selecting ${event.listItem} - attempt ${attempt}`
+      );
+
+      // Start monitoring before clicking Go
+      const navigationPromise = this.page.waitForURL(
+        url =>
+        {return url.toString() !== currentUrl &&
+        url.pathname.includes('/trigger/');},
+        {
+          timeout: 20000,
+          waitUntil: 'commit'
+        }
+      ).then(() => {return true;}).catch(() => {return false;});
+
+      await this.goButton.click({ noWaitAfter: true });
+
+      const navigated = await navigationPromise;
+
+      if (navigated) {
+        console.log(
+          `[CaseDetailsPage] Navigated successfully: ${this.page.url()}`
+        );
         return;
-      } catch (e) {
-        if (attempt === maxRetries) throw e;
       }
+
+      if (attempt === maxAttempts) {
+        throw new Error(
+          `[CaseDetailsPage] Failed to navigate to ${event.listItem} after ${maxAttempts} attempts. URL: ${this.page.url()}`
+        );
+      }
+
+      console.log(
+        '[CaseDetailsPage] URL unchanged. Refreshing and retrying...'
+      );
+
+      await this.page.reload({ waitUntil: 'domcontentloaded' });
+    }
+  }
+
+
+
+  private async assertEventExistsInNextStepList(eventName: string): Promise<void> {
+    const options = await this.selectNextStepDropDown.locator('option').allTextContents();
+    const trimmedOptions = options.map(option => {return option.trim();}).filter(option => {return option.length > 0;});
+    const eventExists = trimmedOptions.includes(eventName);
+
+    if (!eventExists) {
+      const message = `[CaseDetailsPage] Event not found in event list: "${eventName}".`;
+      console.error(message);
+      throw new Error(message);
     }
   }
 
@@ -65,7 +108,10 @@ export class CaseDetailsPage {
     await expect(this.successfulUpdateBanner).toContainText(event);
   }
 
-  async assertTabData(tabs: Tab[]) {
+  async assertTabData(
+    tabs: Tab[],
+    contentAssertionTimeout?: number
+  ) {
     for (const tab of tabs) {
       await this.assertTabHeader(tab.tabName, tab.tabContent[0]);
       // Wait for the first content item to be attached (visible in DOM)
@@ -73,35 +119,106 @@ export class CaseDetailsPage {
       if (firstContent) {
         const text = typeof firstContent === 'string' ? firstContent : firstContent.tabItem;
         const exact = typeof firstContent === 'object' ? (firstContent.exact ?? true) : true;
-        await this.page.getByText(text, { exact }).first().waitFor({ state: 'attached', timeout: 5000 });
+        const firstContentTimeout = contentAssertionTimeout ?? 15000;
+        const firstContentLocator = this.page.getByText(text, { exact }).first();
+        const attached = await firstContentLocator
+          .waitFor({ state: 'attached', timeout: firstContentTimeout })
+          .then(() => {return true;})
+          .catch(() => {return false;});
+
+        if (!attached && exact) {
+          await this.page
+            .getByText(text, { exact: false })
+            .first()
+            .waitFor({ state: 'attached', timeout: firstContentTimeout });
+        }
       }
-      await this.assertTabContent(tab.tabContent);
+      if (tab.expandAccordions) {
+        await this.expandComplexPanelAccordions();
+      }
+      await this.assertTabContent(tab.tabContent, contentAssertionTimeout);
       if (tab.excludedContent) {
         await this.assertExcludedContent(tab.excludedContent);
       }
     }
   }
 
-  private async assertTabHeader(tabName: string, firstContent?: TabContentItem): Promise<void> {
+  private async assertTabHeader(
+    tabName: string,
+    firstContent?: TabContentItem
+  ): Promise<void> {
     const tabHeader = this.getTabHeader(tabName);
-    // Wait for the tab header to be visible and enabled before clicking
+
     await tabHeader.waitFor({ state: 'visible' });
     await expect(tabHeader).toBeEnabled();
-    await tabHeader.click();
+
+    for (let attempt = 1; attempt <= 5; attempt++) {
+      await tabHeader.click({ force: true });
+
+      try {
+        await expect(tabHeader).toHaveAttribute('aria-selected', 'true', {
+          timeout: 1000
+        });
+        return;
+      } catch {
+        if (attempt === 5) {
+          throw new Error(`Failed to click tab "${tabName}" after 5 attempts`);
+        }
+
+        await this.page.waitForTimeout(500);
+      }
+    }
   }
 
   /**
-     * Asserts that each item in the provided tab content array is visible and, if applicable, contains the expected value.
-     *
-     * The function supports both string and object tab content items. For string items, it checks visibility.
-     * For object items, it checks both visibility and that the corresponding value cell contains the expected text.
-     *
-     * The `tabItemCount` record is used to track the number of times each unique tab item key has been processed.
-     * This allows the function to correctly select the nth visible instance of a tab item when the same label appears multiple times,
-     * ensuring assertions are made against the correct DOM element.
-     * Tab array items should be in right order, as they are displayed in the UI.
-     */
-  private async assertTabContent(tabContent: TabContentItem[]): Promise<void> {
+   * Asserts that each item in the provided tab content array is visible and, if applicable, contains the expected value.
+   *
+   * The function supports both string and object tab content items. For string items, it checks visibility.
+   * For object items, it checks both visibility and that the corresponding value cell contains the expected text.
+   *
+   * The `tabItemCount` record is used to track the number of times each unique tab item key has been processed.
+   * This allows the function to correctly select the nth visible instance of a tab item when the same label appears multiple times,
+   * ensuring assertions are made against the correct DOM element.
+   * Tab array items should be in right order, as they are displayed in the UI.
+   */
+  
+  private async expandComplexPanelAccordions(): Promise<void> {
+    const rows = this.page.locator(
+      'table.complex-panel-table > tbody > tr.accordion-heading'
+    );
+
+    const count = await rows.count();
+
+    for (let i = 0; i < count; i++) {
+      const row = rows.nth(i);
+      const icon = row.locator('img.accordion-image');
+
+      await expect(icon).toBeVisible();
+
+      const src = await icon.getAttribute('src');
+
+      if (src?.includes('accordion-plus.png')) {
+        await icon.locator('xpath=..').click();
+
+        await expect(icon).toHaveAttribute(
+          'src',
+          /accordion-minus\.png/
+        );
+      } else if (!src?.includes('accordion-minus.png')) {
+        throw new Error(`Unrecognised accordion icon: ${src}`);
+      }
+    }
+  }
+
+
+  private async assertTabContent(
+    tabContent: TabContentItem[],
+    timeout?: number
+  ): Promise<void> {
+    const customExpect =
+      timeout === undefined
+        ? expect
+        : expect.configure({ timeout });
     const tabItemCount: Record<string, number> = {};
 
     for (const content of tabContent) {
@@ -125,26 +242,33 @@ export class CaseDetailsPage {
 
       if (typeof content === 'string') {
         const tabItem = await this.getVisibleTabContent(content, position);
-        await expect(tabItem).toBeVisible();
+        await customExpect(tabItem).toBeVisible();
       } else {
         const tabItem = await this.getVisibleTabContent(content.tabItem, position, content.exact ?? true);
-        await expect(tabItem).toBeVisible();
+        await customExpect(tabItem).toBeVisible();
 
-        const tabValue = tabItem.locator('xpath=../following-sibling::td[1]');
         if (content.clickable) {
           await tabItem.click();
           await this.page.waitForLoadState();
         }
 
+        if (content.value === '') continue; // Visibility-only assertion
+
         const expectedValues = content.value.split('|').map(v => {return v.trim();});
+
         for (let i = 0; i < expectedValues.length; i++) {
-          const tabValue = tabItem.locator(
-            `xpath=following-sibling::*[self::td or self::th][${i + 1}] | ancestor::*[self::td or self::th or self::tr][1]/following-sibling::*[self::td or self::th][${i + 1}]`
-          );
-          if (!content.exact) {
-            await expect(tabValue).toContainText(expectedValues[i]);
+          const tabValue = content.valueColumn
+            ? tabItem.locator(
+              `xpath=ancestor::tr[1]/td[${content.valueColumn}]`
+            )
+            : tabItem.locator(
+              `xpath=following-sibling::*[self::td or self::th][${i + 1}] | ancestor::*[self::td or self::th or self::tr][1]/following-sibling::*[self::td or self::th][${i + 1}]`
+            );
+
+          if (content.exact === false) {
+            await customExpect(tabValue).toContainText(expectedValues[i]);
           } else {
-            await expect(tabValue).toHaveText(expectedValues[i]);
+            await customExpect(tabValue).toHaveText(expectedValues[i]);
           }
         }
       }
@@ -163,20 +287,20 @@ export class CaseDetailsPage {
   }
 
   /**
-     * Returns the `Locator` for the nth visible element matching the given text content.
-     *
-     * @param content - The exact text to match in the DOM.
-     * @param position - The zero-based index of the visible element to return (default is 0).
-     * @returns A Playwright `Locator` for the requested visible element.
-     * @throws Error if no visible element is found at the specified position.
-     *
-     * Logic:
-     * 1. Finds all elements matching the exact text.
-     * 2. If only one match and position is 0, returns it directly.
-     * 3. Otherwise, iterates through all matches, counting only those that are visible.
-     * 4. Returns the element at the requested visible position.
-     * 5. Throws an error if the requested visible position does not exist.
-     */
+   * Returns the `Locator` for the nth visible element matching the given text content.
+   *
+   * @param content - The exact text to match in the DOM.
+   * @param position - The zero-based index of the visible element to return (default is 0).
+   * @returns A Playwright `Locator` for the requested visible element.
+   * @throws Error if no visible element is found at the specified position.
+   *
+   * Logic:
+   * 1. Finds all elements matching the exact text.
+   * 2. If only one match and position is 0, returns it directly.
+   * 3. Otherwise, iterates through all matches, counting only those that are visible.
+   * 4. Returns the element at the requested visible position.
+   * 5. Throws an error if the requested visible position does not exist.
+   */
   private async getVisibleTabContent(content: string, position: number = 0, exact: boolean = true): Promise<Locator> {
     const locator = this.page.getByText(content, { exact });
     // Wait for at least one matching element to be attached
@@ -214,104 +338,74 @@ export class CaseDetailsPage {
     await expect(tabHeader).not.toBeVisible();
   }
 
-  async validateFileTree(
-    tree: FileTree,
-    parentPath: string[] = [],
-    parentLocator: Locator | null = null,
-    errors: string[] = []
-  ) {
-    const heading = this.page.getByRole('heading', { name: 'Case file', level: 2 });
-    if (!(await heading.isVisible())) {
-      let paginationBeforeButton = this.page.locator(
-        'button.mat-tab-header-pagination-before[aria-hidden="true"]:not([disabled])'
-      );
-      while (await paginationBeforeButton.count() > 0) {
-        await paginationBeforeButton.click();
-        paginationBeforeButton = this.page.locator(
-          'button.mat-tab-header-pagination-before[aria-hidden="true"]:not([disabled])'
-        );
-      }
-      const caseFileViewButton = this.page.getByRole('tab', { name: 'Case File View', exact: false });
-      await caseFileViewButton.click();
-      await expect(heading).toBeVisible();
-    }
-    const scope = parentLocator ?? this.page;
+  
+  async validateFileTree(tree: FileTree): Promise<void> {
+    await this.openCfv();
 
-    // activate via keyboard (bypasses pointer interception)
-    const activateTreeItem = async (treeItem: Locator) => {
-      await expect(treeItem).toBeVisible({ timeout: 30_000 });
-      await treeItem.scrollIntoViewIfNeeded();
-      await treeItem.focus();
-      // Enter is usually correct for tree items
-      await this.page.keyboard.press('Enter');
-    };
-
-    for (const node of tree) {
-      const currentPath = [...parentPath, node.label];
-      if (node.type === 'folder') {
-        try {
-          const folderNode = scope
+    const validate = async (
+      nodes: FileTree,
+      scope: Locator = this.page.locator('cdk-tree')
+    ): Promise<void> => {
+      for (const node of nodes) {
+        if (node.type === 'folder') {
+          const folder = scope
             .locator('cdk-nested-tree-node.document-tree-container__folder')
-            .filter({ has: this.page.locator('span.node__name--folder', { hasText: node.label }) })
+            .filter({
+              has: this.page.locator('button[cdktreenodetoggle]')
+                .getByText(node.label, { exact: true })
+            })
             .first();
-          const folderToggle = folderNode.locator('button.node[cdktreenodetoggle]').first();
-          await expect(folderToggle).toBeVisible({ timeout: 30_000 });
-          if ((await folderToggle.getAttribute('aria-expanded')) !== 'true') {
-            // Folder toggle should still be a real click (keyboard Enter may not toggle cdktreenodetoggle reliably)
-            await folderToggle.scrollIntoViewIfNeeded();
-            await folderToggle.click({ timeout: 30_000 });
-            await expect(folderToggle).toHaveAttribute('aria-expanded', 'true', { timeout: 30_000 });
+
+          const toggle = folder.locator('button[cdktreenodetoggle]').first();
+
+          await expect(toggle).toBeVisible();
+
+          if (await toggle.getAttribute('aria-expanded') !== 'true') {
+            await toggle.click();
           }
-          const firstExpectedChild = node.children?.find(c => {return c.type === 'file';})?.label;
-          if (firstExpectedChild) {
-            const expectedFileButton = folderNode
-              .locator('button.node.case-file__node[role="treeitem"]')
-              .filter({ has: this.page.locator('.node-name-document', { hasText: firstExpectedChild }) })
-              .first();
-            await expect(expectedFileButton).toBeVisible({ timeout: 30_000 });
-          }
+
           if (node.children?.length) {
-            await this.validateFileTree(node.children, currentPath, folderNode, errors);
+            await validate(node.children, folder);
           }
-        } catch (e) {
-          errors.push(`Folder not found or not clickable: ${currentPath.join(' / ')}\n${e}`);
-        }
-      } else if (node.type === 'file') {
-        try {
-          const fileButton = scope
-            .locator('button.node.case-file__node[role="treeitem"]')
-            .filter({ has: this.page.locator('span.node-name-document', { hasText: node.label }) })
-            .first();
-          // Option A: focus + Enter (instead of click)
-          await activateTreeItem(fileButton);
-          if (node.contentSnippets) {
+
+        } else {
+          const file = scope.locator(
+            `button.case-file__node[aria-label^="${node.label}"]`
+          ).first();
+
+          await expect(file).toBeVisible();
+
+          if (node.contentSnippets?.length) {
+            await file.click();
+
+            const viewer = this.page.locator('.pdfViewer');
+
             for (const snippet of node.contentSnippets) {
-              try {
-                const pdfContainer = this.page.locator('.pdfViewer');
-                const pdfTextLocator = pdfContainer.locator('span[role="presentation"]', { hasText: snippet });
-                await expect(pdfContainer).toBeVisible({ timeout: 30_000 });
-                await pdfTextLocator.first().scrollIntoViewIfNeeded();
-                await expect(pdfTextLocator.first()).toBeVisible({ timeout: 30_000 });
-              } catch (e) {
-                errors.push(
-                  `Snippet not found in file "${node.label}" in folder "${parentPath.join(' / ')}": ${snippet}\n${e}`
-                );
-              }
+              await expect(viewer).toContainText(snippet);
             }
           }
-        } catch (e) {
-          errors.push(`File not found or not visible: ${currentPath.join(' / ')}\n${e}`);
         }
       }
-    }
-    if (parentPath.length === 0 && errors.length > 0) {
-      throw new Error('File tree validation errors:\n' + errors.join('\n\n'));
-    }
+    };
+
+    await validate(tree);
   }
 
+
+  // Checks the "End state" of the latest event in the History tab's Details
+  // panel. Some events share their name with a state, so matching the text
+  // anywhere on the page could pass on the event name instead.
   async validateCaseState(expectedState: string): Promise<void> {
-    const stateLabel = this.page.getByText(expectedState, { exact: true });
-    await expect(stateLabel).toBeVisible();
+    const historyTab = this.page.getByRole('tab', { name: /^History\b/ });
+    await expect(historyTab).toBeVisible();
+    await historyTab.click();
+
+    // History is laid out with nested tables, so scope to the Details panel.
+    const endStateValue = this.page
+      .locator('ccd-event-log-details')
+      .getByRole('row', { name: /^End state\b/ })
+      .getByRole('cell');
+    await expect(endStateValue).toHaveText(expectedState);
   }
 
   /**
@@ -344,28 +438,60 @@ export class CaseDetailsPage {
   }
 
   /**
-   * Clicks the first "Review" link in the 6th cell of any row in the Payment History table,
-   * if the table and link are present and visible.
+   * Clicks the first "Review" link in the Payment History section and waits for
+   * the review details panel to render.
    */
   async clickPaymentHistoryReviewLink(): Promise<void> {
-    const tableLocator = this.page.locator('#case-viewer-field-read--casePaymentHistoryViewer table');
-    if (await tableLocator.count() > 0) {
-      const reviewLink = this.page.locator(
-        '#case-viewer-field-read--casePaymentHistoryViewer table tbody tr td:nth-child(6) a'
-      );
-      // Wait for the link to be visible
-      await reviewLink.first().waitFor({ state: 'visible', timeout: 20000 });
-      // Scroll into view and click
-      await reviewLink.first().scrollIntoViewIfNeeded();
-      await reviewLink.first().click();
+    const paymentHistory = this.page.locator('#case-viewer-field-read--casePaymentHistoryViewer');
+    await expect(paymentHistory).toBeVisible();
+
+    const paymentsTable = paymentHistory
+      .getByRole('table')
+      .filter({ has: this.page.getByRole('cell', { name: 'Status', exact: true }) })
+      .first();
+    await expect(paymentsTable).toBeVisible();
+
+    const reviewLink = paymentsTable.getByRole('link', { name: 'Review' }).first();
+    await expect(reviewLink).toBeVisible();
+    await reviewLink.scrollIntoViewIfNeeded();
+    await reviewLink.click({ noWaitAfter: true });
+
+    const paymentDetails = this.page.getByText('Payment details', { exact: false }).first();
+    const paymentAmount = this.page.getByText('Payment amount', { exact: false }).first();
+
+    const hasVisibleDetailsPanel = async (): Promise<boolean> => {
+      return await paymentDetails.isVisible() || await paymentAmount.isVisible();
+    };
+
+    const detailsReady = await expect
+      .poll(hasVisibleDetailsPanel)
+      .toBeTruthy()
+      .then(() => {return true;})
+      .catch(() => {return false;});
+
+    if (!detailsReady) {
+      await reviewLink.click({ force: true, noWaitAfter: true });
+
+      await expect.poll(hasVisibleDetailsPanel).toBeTruthy();
     }
   }
 
+  
   async openCfv(): Promise<void> {
-    await expect(this.page.getByRole('tab', { name: 'Case File View' })).toBeVisible();
-    await this.page.getByText('Case File View').click();
+    const cfvTab = this.page.getByRole('tab', {
+      name: 'Case File View'
+    });
+
+    await expect(cfvTab).toBeAttached();
+
+    await cfvTab.focus();
+    await cfvTab.press('Enter');
+
+    // Confirm Case File View has opened
+    await expect(cfvTab).toHaveAttribute('aria-selected', 'true');
     await expect(this.page.getByRole('tree')).toBeVisible();
   }
+
 
   async assertDocumentVisibleInCfv(docName: string, shouldBeVisible: boolean): Promise<void> {
     await this.openCfv();
@@ -409,6 +535,35 @@ export class CaseDetailsPage {
 
     for (const recipient of recipients) {
       await expect(table).toContainText(recipient);
+    }
+  }
+
+  async selectNextStepAndExpectErrorMessage(
+    event: CaseEvent,
+    expectedErrorMessage: string
+  ) {
+    const maxRetries = 5;
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      await this.page.waitForLoadState();
+      await this.goButton.isVisible();
+      await expect(this.selectNextStepDropDown).toBeVisible();
+      await this.assertEventExistsInNextStepList(event.listItem);
+      await this.selectNextStepDropDown.selectOption(event.listItem);
+      if (attempt === 3) { // if go button click fails multiple times, reload the page
+        await this.page.reload();
+        await this.page.waitForLoadState();
+        await this.goButton.isVisible();
+        await this.assertEventExistsInNextStepList(event.listItem);
+        await this.selectNextStepDropDown.selectOption(event.listItem);
+      }
+      await this.goButton.click({ clickCount: 3, force: true });
+
+      try {
+        await expect(this.page.getByText(expectedErrorMessage)).toBeVisible();
+        return;
+      } catch (e) {
+        if (attempt === maxRetries) throw e;
+      }
     }
   }
 }

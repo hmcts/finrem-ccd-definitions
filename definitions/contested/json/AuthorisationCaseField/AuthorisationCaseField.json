@@ -4130,16 +4130,16 @@
     "CRUD": "CRUD"
   },
   {
-    "LiveFrom": "01/01/2017",
+    "LiveFrom": "09/06/2026",
     "CaseTypeID": "FinancialRemedyContested",
-    "CaseFieldID": "generalEmailUploadedDocument",
+    "CaseFieldID": "generalEmailUploadedDocuments",
     "UserRole": "caseworker-divorce-financialremedy-courtadmin",
     "CRUD": "CRUD"
   },
   {
-    "LiveFrom": "01/01/2017",
+    "LiveFrom": "09/06/2026",
     "CaseTypeID": "FinancialRemedyContested",
-    "CaseFieldID": "generalEmailUploadedDocument",
+    "CaseFieldID": "generalEmailUploadedDocuments",
     "UserRole": "caseworker-divorce-financialremedy-judiciary",
     "CRUD": "CRUD"
   },
@@ -20034,5 +20034,145 @@
     "CaseFieldID": "shouldAllocateToExpressPilotLabel",
     "UserRole": "caseworker-divorce-financialremedy-judiciary",
     "CRUD": "R"
+  },
+  {
+    "LiveFrom": "21/07/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "CaseFieldID": "shouldAllocateToExpressPilot",
+    "UserRole": "caseworker-divorce-financialremedy-courtadmin",
+    "CRUD": "CRUD"
+  },
+  {
+    "LiveFrom": "30/07/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "CaseFieldID": "shouldAllocateToExpressPilotLabel",
+    "UserRole": "caseworker-divorce-financialremedy-courtadmin",
+    "CRUD": "R"
+  },
+  {
+    "LiveFrom": "21/09/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "CaseFieldID": "appUpdatingDisclosureCollection",
+    "UserRole": "[APPSOLICITOR]",
+    "CRUD": "CRUD"
+  },
+  {
+    "LiveFrom": "23/09/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "CaseFieldID": "appUpdatingDisclosureCollection",
+    "UserRole": "caseworker-divorce-financialremedy-courtadmin",
+    "CRUD": "CRUD"
+  },
+  {
+    "LiveFrom": "23/09/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "CaseFieldID": "appUpdatingDisclosureCollection",
+    "UserRole": "caseworker-divorce-financialremedy-judiciary",
+    "CRUD": "RU"
+  },
+  {
+    "LiveFrom": "23/09/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "CaseFieldID": "respUpdatingDisclosureCollection",
+    "UserRole": "[RESPSOLICITOR]",
+    "CRUD": "CRUD"
+  },
+  {
+    "LiveFrom": "23/09/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "CaseFieldID": "respUpdatingDisclosureCollection",
+    "UserRole": "caseworker-divorce-financialremedy-courtadmin",
+    "CRUD": "CRUD"
+  },
+  {
+    "LiveFrom": "23/09/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "CaseFieldID": "respUpdatingDisclosureCollection",
+    "UserRole": "caseworker-divorce-financialremedy-judiciary",
+    "CRUD": "RU"
+  },
+  {
+    "LiveFrom": "21/09/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "CaseFieldID": "intv1UpdatingDisclosureCollection",
+    "UserRole": "[INTVRSOLICITOR1]",
+    "CRUD": "CRUD"
+  },
+  {
+    "LiveFrom": "23/09/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "CaseFieldID": "intv1UpdatingDisclosureCollection",
+    "UserRole": "caseworker-divorce-financialremedy-courtadmin",
+    "CRUD": "CRUD"
+  },
+  {
+    "LiveFrom": "23/09/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "CaseFieldID": "intv1UpdatingDisclosureCollection",
+    "UserRole": "caseworker-divorce-financialremedy-judiciary",
+    "CRUD": "RU"
+  },
+  {
+    "LiveFrom": "21/09/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "CaseFieldID": "intv2UpdatingDisclosureCollection",
+    "UserRole": "[INTVRSOLICITOR2]",
+    "CRUD": "CRUD"
+  },
+  {
+    "LiveFrom": "23/09/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "CaseFieldID": "intv2UpdatingDisclosureCollection",
+    "UserRole": "caseworker-divorce-financialremedy-courtadmin",
+    "CRUD": "CRUD"
+  },
+  {
+    "LiveFrom": "23/09/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "CaseFieldID": "intv2UpdatingDisclosureCollection",
+    "UserRole": "caseworker-divorce-financialremedy-judiciary",
+    "CRUD": "RU"
+  },
+  {
+    "LiveFrom": "21/09/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "CaseFieldID": "intv3UpdatingDisclosureCollection",
+    "UserRole": "[INTVRSOLICITOR3]",
+    "CRUD": "CRUD"
+  },
+  {
+    "LiveFrom": "23/09/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "CaseFieldID": "intv3UpdatingDisclosureCollection",
+    "UserRole": "caseworker-divorce-financialremedy-courtadmin",
+    "CRUD": "CRUD"
+  },
+  {
+    "LiveFrom": "23/09/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "CaseFieldID": "intv3UpdatingDisclosureCollection",
+    "UserRole": "caseworker-divorce-financialremedy-judiciary",
+    "CRUD": "RU"
+  },
+  {
+    "LiveFrom": "21/09/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "CaseFieldID": "intv4UpdatingDisclosureCollection",
+    "UserRole": "[INTVRSOLICITOR4]",
+    "CRUD": "CRUD"
+  },
+  {
+    "LiveFrom": "23/09/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "CaseFieldID": "intv4UpdatingDisclosureCollection",
+    "UserRole": "caseworker-divorce-financialremedy-courtadmin",
+    "CRUD": "CRUD"
+  },
+  {
+    "LiveFrom": "23/09/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "CaseFieldID": "intv4UpdatingDisclosureCollection",
+    "UserRole": "caseworker-divorce-financialremedy-judiciary",
+    "CRUD": "RU"
   }
 ]
