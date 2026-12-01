@@ -14,19 +14,6 @@ import {TaskCompletionEventName, TaskName} from '../../../../pages/WAtasks/TaskT
 import {ConsentedEventApi} from '../../../../data-utils/api/consented/ConsentedEventApi.ts';
 
 const TASK_NAME = processApprovedOrder.taskName;
-const pensionCollection = [
-  {
-    id: '8ad764c2-74be-4eec-bba2-a2567d49147c',
-    value: {
-      typeOfDocument: 'Form P1',
-      uploadedDocument: {
-        document_url: 'http://dm-store-aat.service.core-compute-aat.internal/documents/fe69603b-5ba1-4f30-9eb9-b7c7d9292d3e',
-        document_filename: 'test.txt',
-        document_binary_url: 'http://dm-store-aat.service.core-compute-aat.internal/documents/fe69603b-5ba1-4f30-9eb9-b7c7d9292d3e/binary'
-      }
-    }
-  }
-];
 type LoginCredentials = {
     email: string;
     password: string;
@@ -75,11 +62,6 @@ test.describe('Process approve order task tests', () => {
               action: 'replace',
               key: 'natureOfApplication2',
               value: 'Pension Sharing Order'
-            },
-            {
-              action: 'add',
-              key: 'pensionCollection',
-              value: JSON.stringify(pensionCollection)
             }
           ]);
 
@@ -154,11 +136,6 @@ test.describe('Process approve order task tests', () => {
             action: 'replace',
             key: 'natureOfApplication2',
             value: 'Pension Sharing Order'
-          },
-          {
-            action: 'add',
-            key: 'pensionCollection',
-            value: JSON.stringify(pensionCollection)
           }
         ]);
       await taskUiChecks.submitTask(TaskName.CheckHelpWithFees, TaskCompletionEventName.HWFAcceptedAndIssue);
