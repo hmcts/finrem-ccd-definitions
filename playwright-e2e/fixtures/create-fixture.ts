@@ -87,6 +87,7 @@ import {JudgeUploadApprovedOrderPage} from '../pages/events/judge-upload-approve
 import {RemoveCaseDocumentPage} from '../pages/events/remove-case-document/RemoveCaseDocumentPage.ts';
 import { StopRepresentingClientPage } from '../pages/events/stop-representing-client/StopRepresentingClientPage.ts';
 import { CloseCasePage } from '../pages/events/close-case/CloseCasePage.ts';
+import { AssignToJudgeFromRespondToOrderPage } from '../pages/events/assign-to-judge/AssignToJudgeFromRespondToOrderPage.ts';
 import { TaskUiChecks } from '../pages/WAtasks/TaskUiChecks.ts';
 import { CreateGeneralLetterPage } from '../pages/events/create-general-letter/CreateGeneralLetterPage.ts';
 import { ListForHearingPage } from '../pages/events/list-for-hearing/ListForHearingPage.ts';
@@ -176,6 +177,7 @@ type CreateFixtures = {
   stopRepresentingClientPage: StopRepresentingClientPage;
   removeCaseDocumentPage: RemoveCaseDocumentPage;
   closeCasePage: CloseCasePage;
+  assignToJudgeFromRespondToOrderPage: AssignToJudgeFromRespondToOrderPage;
   createGeneralLetterPage: CreateGeneralLetterPage;
   listForHearingPage: ListForHearingPage;
   caseHistoryPage: CaseHistoryPage;
@@ -413,6 +415,9 @@ export const test = base.extend<CreateFixtures>({
   },
   closeCasePage: async ({ page }, use) => {    
     await use(new CloseCasePage(page, commonActionsHelper));
+  },
+  assignToJudgeFromRespondToOrderPage: async ({ page }, use) => {
+    await use(new AssignToJudgeFromRespondToOrderPage(page, commonActionsHelper));
   },
   createGeneralLetterPage: async ({ page }, use) => {
     await use(new CreateGeneralLetterPage(page));
