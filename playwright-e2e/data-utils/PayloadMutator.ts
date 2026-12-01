@@ -1,10 +1,6 @@
 export const EXPRESS_PILOT_PARTICIPATING_COURT_REPLACEMENT = [
-  { action: 'delete', key: 'regionList' },
-  { action: 'insert', key: 'regionList', value: 'northwest' },
-  { action: 'delete', key: 'midlandsFRCList' },
-  { action: 'insert', key: 'northWestFRCList', value: 'lancashire' },
   { action: 'delete', key: 'birminghamCourtList' },
-  { action: 'insert', key: 'lancashireCourtList', value: 'FR_lancashireList_1' }
+  { action: 'insert', key: 'birminghamCourtList', value: 'FR_birmingham_hc_list_1' }
 ];
   
 export const ESTIMATED_ASSETS_UNDER_1M = [

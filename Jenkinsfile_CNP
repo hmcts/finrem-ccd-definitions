@@ -255,7 +255,7 @@ def setPlaywrightIdamEnv() {
 }
 
 // Configure branches to sync with master branch
-def branchesToSync = ['demo','ithc']
+def branchesToSync = ['ithc']
 properties([
     copyArtifactPermission('*'),
 ])
@@ -452,6 +452,12 @@ before('smoketest:aat') {
     env.CTSC_ADMIN_USERNAME = admin.payload.user.email
     env.CTSC_TEAMLEADER_USERNAME = teamLeader.payload.user.email
     env.STAFF_FR_PASSWORD = admin.password
+    // WA judges from create_idam_id_scripts/judiciary_request.json; run_jobs.sh sets their password.
+    env.WA_JUDGE_AMANDA_LOVE_USERNAME = 'HHJ.Amanda.Love@ejudiciary.net'
+    env.WA_JUDGE_LOPEZ_USERNAME = 'MrJustice.Lopez@ejudiciary.net'
+    env.WA_JUDGE_KAREN_HOWARD_USERNAME = 'DJ.Karen.Howard@ejudiciary.net'
+    env.WA_JUDGE_BETTY_MATTHEWS_USERNAME = 'HHJ.Betty.Matthews@ejudiciary.net'
+    env.WA_JUDGE_PASSWORD = 'Hmcts1234'
     env.PLAYWRIGHT_HTML_OUTPUT_DIR = 'functional-output'
     sh 'yarn playwright install'
   }

@@ -842,7 +842,7 @@
     "Description": "Issue Application",
     "DisplayOrder": 42,
     "PreConditionState(s)": "awaitingInfo",
-    "PostConditionState": "applicationIssued",
+    "PostConditionState": "referredToJudge",
     "SecurityClassification": "Public",
     "ShowSummary": "N",
     "ShowEventNotes": "Y"
@@ -934,7 +934,7 @@
     "Name": "Solicitor Upload document",
     "Description": "Solicitor Upload document",
     "DisplayOrder": 49,
-    "PreConditionState(s)": "awaitingInfo;awaitingResponse;readyForHearing",
+    "PreConditionState(s)": "awaitingInfo;readyForHearing",
     "PostConditionState": "*",
     "SecurityClassification": "Public",
     "ShowSummary": "Y",
@@ -967,7 +967,7 @@
     "Description": "Issue Application",
     "DisplayOrder": 51,
     "PreConditionState(s)": "infoReceived",
-    "PostConditionState": "applicationIssued",
+    "PostConditionState": "referredToJudge",
     "SecurityClassification": "Public",
     "ShowSummary": "N",
     "ShowEventNotes": "Y"
