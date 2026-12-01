@@ -181,12 +181,9 @@ def getWaTaskConfigPrNumber() {
 
 def setPreviewEnvVars() {
   def githubApi = new GithubAPI(this)
-  env.ENABLE_WA = false
+  env.ENABLE_WA = true
   env.ENABLE_GS = false
 
-  if (githubApi.checkForLabel(env.BRANCH_NAME, 'pr-values:wa')) {
-    env.ENABLE_WA = true
-  }
   if (githubApi.checkForLabel(env.BRANCH_NAME, 'pr-values:gs')) {
     env.ENABLE_GS = true
   }
