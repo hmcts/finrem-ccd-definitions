@@ -105,7 +105,7 @@ test.describe('Process approve order task tests', () => {
 
         await test.step(`${user.name} can see and assign the task`, async () => {
           await loginAndOpenCase(user, caseId, sessionPages);
-          await taskUiChecks.submitEventFromTask(TaskCompletionEventName.HWFAcceptedAndIssue);
+          await taskUiChecks.submitTask(TaskName.CheckHelpWithFees, TaskCompletionEventName.HWFAcceptedAndIssue);
 
           await taskUiChecks.selectTaskNextStep(UPLOAD_APPROVED_ORDER);
           await approveApplicationPage.completeUploadApprovedOrder({
@@ -176,7 +176,7 @@ test.describe('Process approve order task tests', () => {
             value: JSON.stringify(pensionCollection)
           }
         ]);
-      await taskUiChecks.submitEventFromTask(TaskCompletionEventName.HWFAcceptedAndIssue);
+      await taskUiChecks.submitTask(TaskName.CheckHelpWithFees, TaskCompletionEventName.HWFAcceptedAndIssue);
 
       await taskUiChecks.selectTaskNextStep(UPLOAD_APPROVED_ORDER);
       await approveApplicationPage.completeUploadApprovedOrder({
