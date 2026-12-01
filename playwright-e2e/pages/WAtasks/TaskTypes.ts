@@ -59,11 +59,9 @@ export type TaskName = typeof TaskName[keyof typeof TaskName];
 export const TaskCompletionEventName = {
   HWFApplicationAccepted: 'HWF Application Accepted',
   FeeAccountDebited: 'Fee Account Debited',
-  AwaitingPaymentResponse: 'Awaiting Payment Response'
+  AwaitingPaymentResponse: 'Awaiting Payment Response',
   HWFAcceptedAndIssue: 'HWF Accepted & Issue',
-  FeeAccountDebitedAndIssue: 'Fee Account Debited & Issue',
-  FeeAccountDebited: 'Fee Account Debited'
-
+  FeeAccountDebitedAndIssue: 'Fee Account Debited & Issue'
 } as const;
 
 export type TaskCompletionEventName = typeof TaskCompletionEventName[keyof typeof TaskCompletionEventName];
