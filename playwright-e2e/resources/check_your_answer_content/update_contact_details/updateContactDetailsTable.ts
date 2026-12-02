@@ -1,6 +1,14 @@
 import { Table } from '../../../pages/components/table';
 import {envTestData} from '../../../data-utils/test_data/EnvTestDataConfig.ts';
 
+function getFormattedDate(): string {
+  return new Date().toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric'
+  });
+}
+
 export const   contestedUpdateContactDetailsTableData = {
   tableName: 'Update Contact Details',
   rows: [
@@ -139,10 +147,11 @@ export const postSubmissionApplicantContactDetailsData = {
 export const applicationNotApprovedFixedHearingData = {
   tableName: 'Application Not Approved',
   rows: [
+    { cellItem: 'AND AFTER', value: 'Example text' },
     { cellItem: 'Reason for Refusal', value: '\t\n' +
           'Application should be fixed for hearing on first available date for 20 minutes when the court will consider whether the draft order should be approved. Both parties should attend and if they do not do so the Court may not approve the order' },
     { cellItem: 'Select Judge', value: 'District Judge'},
-    { cellItem: 'Name of Judge', value: 'Chapman'},
-    { cellItem: 'Date of order', value: '2 Dec 2026' }
+    { cellItem: 'Name of Judge', value: 'Lopez'},
+    { cellItem: 'Date of order', value: getFormattedDate()}
   ]
 };

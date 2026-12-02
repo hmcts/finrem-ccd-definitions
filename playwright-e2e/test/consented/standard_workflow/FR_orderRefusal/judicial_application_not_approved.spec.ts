@@ -11,7 +11,8 @@ test.describe('Consented - Application Not Approved', { tag: ['@Consented', '@Ju
     manageCaseDashboardPage,
     caseDetailsPage,
     applicationNotApprovedPage,
-    checkYourAnswersPage
+    checkYourAnswersPage,
+      axeUtils
   }): Promise<void> => {
 
     let caseId: string;
@@ -27,23 +28,27 @@ test.describe('Consented - Application Not Approved', { tag: ['@Consented', '@Ju
     });
 
     await test.step('Goto Application Not Started event', async (): Promise<void> => {
-      caseDetailsPage.selectNextStep(ConsentedEvents.orderRefusal);
+      await caseDetailsPage.selectNextStep(ConsentedEvents.orderRefusal);
     });
 
     await test.step('Fill Application Not Approved', async (): Promise<void> => {
-      applicationNotApprovedPage.enterAndAfterDetails('Example text');
-      applicationNotApprovedPage.checkApplicationShouldBeFixed();
-      applicationNotApprovedPage.selectJudge('District Judge');
-      applicationNotApprovedPage.navigateContinue();
-      applicationNotApprovedPage.navigateContinue();
+      await applicationNotApprovedPage.enterAndAfterDetails('Example text');
+      await applicationNotApprovedPage.checkApplicationShouldBeFixed();
+      await applicationNotApprovedPage.selectJudge('District Judge');
+      await axeUtils.audit();
+      await applicationNotApprovedPage.navigateContinue();
+      await axeUtils.audit();
+      await applicationNotApprovedPage.navigateContinue();
     });
 
     await test.step('Assert Application Not Approved answers page', async (): Promise<void> => {
-      checkYourAnswersPage.assertCheckYourAnswersPage(applicationNotApprovedFixedHearingData);
+      await checkYourAnswersPage.assertCheckYourAnswersPage(applicationNotApprovedFixedHearingData);
+      await axeUtils.audit();
+      await applicationNotApprovedPage.navigateSubmit();
     });
 
     await test.step('Assert application end state is Consent Order Not Approved', async (): Promise<void> => {
-      caseDetailsPage.validateCaseState('Consent Order Not Approved');
+      await caseDetailsPage.validateCaseState('Consent Order Not Approved');
     });
   });
 });
