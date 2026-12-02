@@ -92,7 +92,7 @@ import { JudgeSession } from '../pages/WAtasks/JudgeSession.ts';
 import { ReviewApplicationTask } from '../pages/WAtasks/ReviewApplicationTask.ts';
 import { AttachScannedDocumentsPage } from '../pages/events/attach-scanned-doc/AttachScannedDocumentsPage.ts';
 import { HwfFeeAccountDebitedPage } from '../pages/events/hwf-fee-account-debited/HwfFeeAccountDebitedPage.ts';
-import {ApplicationNotApprovedPage} from "../pages/events/application-not-approved/ApplicationNotApproved.ts";
+import {ApplicationNotApprovedPage} from '../pages/events/application-not-approved/ApplicationNotApproved.ts';
 
 const commonActionsHelper = new CommonActionsHelper();
 const solicitorDetailsHelper = new SolicitorDetailsHelper();

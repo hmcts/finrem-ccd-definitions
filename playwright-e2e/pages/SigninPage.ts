@@ -42,14 +42,14 @@ export class SigninPage extends BaseJourneyPage {
     const user = config[role];
 
     await this.loginWaitForPath(
-        user.email,
-        user.password,
-        config.manageCaseBaseURL,
-        [
-            config.loginPaths.cases,
-            config.loginPaths.worklist
-        ]
-    )
+      user.email,
+      user.password,
+      config.manageCaseBaseURL,
+      [
+        config.loginPaths.cases,
+        config.loginPaths.worklist
+      ]
+    );
   }
 
   /**
