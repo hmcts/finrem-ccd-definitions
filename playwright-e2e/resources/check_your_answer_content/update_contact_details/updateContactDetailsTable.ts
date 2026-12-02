@@ -135,3 +135,14 @@ export const postSubmissionApplicantContactDetailsData = {
     { cellItem: 'Email', value: 'fr_applicant_solicitor1@mailinator.com' }
   ]
 };
+
+export const applicationNotApprovedFixedHearingData = {
+  tableName: 'Application Not Approved',
+  rows: [
+    { cellItem: 'Reason for Refusal', value: '\t\n' +
+          'Application should be fixed for hearing on first available date for 20 minutes when the court will consider whether the draft order should be approved. Both parties should attend and if they do not do so the Court may not approve the order' },
+    { cellItem: 'Select Judge', value: 'District Judge'},
+    { cellItem: 'Name of Judge', value: 'Chapman'},
+    { cellItem: 'Date of order', value: '2 Dec 2026' }
+  ]
+};

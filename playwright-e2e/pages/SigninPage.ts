@@ -38,6 +38,20 @@ export class SigninPage extends BaseJourneyPage {
     );
   }
 
+  async loginAsRole(role: 'caseWorker' | 'judge'): Promise<void> {
+    const user = config[role];
+
+    await this.loginWaitForPath(
+        user.email,
+        user.password,
+        config.manageCaseBaseURL,
+        [
+            config.loginPaths.cases,
+            config.loginPaths.worklist
+        ]
+    )
+  }
+
   /**
    * Logs in and waits for one of the expected landing paths.
    *
