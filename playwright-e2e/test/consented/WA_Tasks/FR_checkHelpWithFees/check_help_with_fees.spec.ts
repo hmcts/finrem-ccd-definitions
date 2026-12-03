@@ -257,12 +257,9 @@ test.describe('Check Help With Fees task tests', () => {
       for (const [index, { event, expectedState }] of completionEvents.entries()) {
         await test.step(`${event} moves the case to ${expectedState}`, async () => {
           await manageCaseDashboardPage.navigateToCase(caseIds[index]);
-          await taskUiChecks.assertTaskVisible(TASK_NAME);
-          await taskUiChecks.assignTaskToMe();
-          await taskUiChecks.submitEventFromTask(event);
+          await taskUiChecks.submitEventFromTask(TASK_NAME, event);
           await caseDetailsPage.checkHasBeenUpdated(event);
           await caseDetailsPage.validateCaseState(expectedState);
-          await taskUiChecks.assertTaskNotVisible(TASK_NAME);
         });
       }
     }

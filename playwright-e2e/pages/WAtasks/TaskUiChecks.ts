@@ -359,15 +359,18 @@ export class TaskUiChecks {
     await this.waitForTaskVisibility(taskName, true);
     await this.assignTaskToMe();
     await this.selectTaskNextStep(completionEventName);
-    // await this.selectButton('Continue');
+    await this.selectButton('Submit');
     await this.selectButton('Submit');
     await this.assertTaskNotVisible(taskName);
   }
 
   // Runs a task's Next steps event that has no input pages, only Submit.
-  async submitEventFromTask(eventName: string): Promise<void> {
-    await this.selectTaskNextStep(eventName);
+  async submitEventFromTask(taskName: TaskName, completionEventName: string): Promise<void> {
+    await this.waitForTaskVisibility(taskName, true);
+    await this.assignTaskToMe();
+    await this.selectTaskNextStep(completionEventName);
     await this.selectButton('Submit');
+    await this.assertTaskNotVisible(taskName);
   }
 
   private async selectButton(buttonName: string): Promise<void> {
