@@ -79,7 +79,7 @@ test.describe('Process approve order task tests', () => {
         await test.step(`${user.name} can see and assign the task`, async () => {
           await loginAndOpenCase(user, caseId, sessionPages);
           await taskUiChecks.submitEventFromTask(TaskName.CheckHelpWithFees,
-              TaskCompletionEventName.HWFApplicationAccepted);
+            TaskCompletionEventName.HWFApplicationAccepted);
           await taskUiChecks.submitTask(TaskName.CheckAndIssueApplication, TaskCompletionEventName.IssueApplication);
           await ConsentedEventApi.caseworkerUploadApprovedOrder(caseId);
 
@@ -128,7 +128,7 @@ test.describe('Process approve order task tests', () => {
       const caseId = await ConsentedCaseFactory
         .createConsentedCaseUpToApplicationPaymentSubmission();
       await taskUiChecks.submitEventFromTask(TaskName.CheckHelpWithFees,
-          TaskCompletionEventName.HWFApplicationAccepted);
+        TaskCompletionEventName.HWFApplicationAccepted);
       await taskUiChecks.submitTask(TaskName.CheckAndIssueApplication, TaskCompletionEventName.IssueApplication);
       await ConsentedEventApi.caseworkerUploadApprovedOrder(caseId);
 

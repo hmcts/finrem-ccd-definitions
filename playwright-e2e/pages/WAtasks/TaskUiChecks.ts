@@ -359,7 +359,7 @@ export class TaskUiChecks {
     await this.waitForTaskVisibility(taskName, true);
     await this.assignTaskToMe();
     await this.selectTaskNextStep(completionEventName);
-    await this.selectButton('Submit');
+    await this.selectButton('Continue');
     await this.selectButton('Submit');
     await this.assertTaskNotVisible(taskName);
   }
