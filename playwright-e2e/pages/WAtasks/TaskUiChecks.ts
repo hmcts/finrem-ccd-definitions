@@ -372,7 +372,7 @@ export class TaskUiChecks {
 
   private async selectButton(buttonName: string): Promise<void> {
     const button = this.page.getByRole('button', { name: buttonName });
-    await button.scrollIntoViewIfNeeded();
+    // await button.scrollIntoViewIfNeeded();
     await expect(button).toBeVisible();
     await expect(button).toBeEnabled();
     await button.click({ force: true });

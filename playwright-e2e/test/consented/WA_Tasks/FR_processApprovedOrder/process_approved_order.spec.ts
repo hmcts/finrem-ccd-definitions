@@ -57,13 +57,7 @@ test.describe('Process approve order task tests', () => {
           manageCaseDashboardPage
         };
         const caseId = await ConsentedCaseFactory
-          .createConsentedCaseUpToApplicationPaymentSubmission([
-            {
-              action: 'replace',
-              key: 'natureOfApplication2',
-              value: 'Pension Sharing Order'
-            }
-          ]);
+          .createConsentedCaseUpToApplicationPaymentSubmission();
 
         const completeTask = async (
           action: TaskCompletionAction
@@ -131,13 +125,7 @@ test.describe('Process approve order task tests', () => {
         manageCaseDashboardPage
       };
       const caseId = await ConsentedCaseFactory
-        .createConsentedCaseUpToApplicationPaymentSubmission([
-          {
-            action: 'replace',
-            key: 'natureOfApplication2',
-            value: 'Pension Sharing Order'
-          }
-        ]);
+        .createConsentedCaseUpToApplicationPaymentSubmission();
       await taskUiChecks.submitTask(TaskName.CheckHelpWithFees, TaskCompletionEventName.HWFAcceptedAndIssue);
       await ConsentedEventApi.caseworkerUploadApprovedOrder(caseId);
       await taskUiChecks.closeTask(TaskName.CheckAndIssueApplication, 'Mark as done');
@@ -164,7 +152,7 @@ test.describe('Process approve order task tests', () => {
           },
           processApprovedOrder.roles.teamLeader.unassignedActions
         );
-        await taskUiChecks.assignTaskToMe();
+        await taskUiChecks.assignTaskToMe(TASK_NAME);
         await taskUiChecks.assertTaskAndActionsInWorkAllocationTab(
           TASK_NAME,
           'My work',
