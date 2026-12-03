@@ -303,21 +303,21 @@ export class TaskUiChecks {
     await expect(nextStepLink).toBeVisible();
     await nextStepLink.click();
     await this.page.waitForLoadState('domcontentloaded');
-    // await this.assertEventStarted(nextStep);
+    await this.assertEventStarted(nextStep);
   }
 
   // Manage Case only opens the event page (/trigger/) once the event's
   // about-to-start callback has passed. If the callback fails it shows an error
   // on the case page instead, so fail straight away rather than waiting for
   // the event's fields until the test times out.
-  /*private async assertEventStarted(nextStep: string): Promise<void> {
+  private async assertEventStarted(nextStep: string): Promise<void> {
     await expect.poll(async () => {
       return this.page.url().includes('/trigger/') || await this.callbackError.isVisible();
     }, { message: `${nextStep} did not open`, timeout: 60_000 }).toBe(true);
     if (await this.callbackError.isVisible()) {
       throw new Error(`${nextStep} could not start: ${await this.callbackError.innerText()}`);
     }
-  }*/
+  }
 
   async assertTaskUI(
     task: TaskDetails,
@@ -357,7 +357,7 @@ export class TaskUiChecks {
   async submitTask(taskName: TaskName, completionEventName: TaskCompletionEventName): Promise<void> {
     // TODO: add check for more pages
     await this.waitForTaskVisibility(taskName, true);
-    await this.assignTaskToMe(taskName);
+    await this.assignTaskToMe();
     await this.selectTaskNextStep(completionEventName);
     await this.selectButton('Continue');
     await this.selectButton('Submit');
