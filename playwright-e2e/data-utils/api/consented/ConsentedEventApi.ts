@@ -124,7 +124,7 @@ export class ConsentedEventApi {
 
   static async caseworkerUploadApprovedOrder(caseId: string) {
     await this.updateCaseWorkerSteps(caseId, [
-      { event: ConsentedEvents.uploadApprovedOrder.ccdCallback , payload: PayloadPath.Consented.uploadApprovedOrder }
+      { event: ConsentedEvents.uploadApprovedOrder.ccdCallback, payload: PayloadPath.Consented.uploadApprovedOrder }
     ]);
   }
 }
