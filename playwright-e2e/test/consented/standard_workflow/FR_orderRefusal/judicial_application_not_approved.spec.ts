@@ -12,7 +12,7 @@ test.describe('Consented - Application Not Approved', { tag: ['@Consented', '@Ju
     caseDetailsPage,
     applicationNotApprovedPage,
     checkYourAnswersPage,
-      axeUtils
+    axeUtils
   }): Promise<void> => {
 
     let caseId: string;
