@@ -28,6 +28,11 @@ export class TaskUiChecks {
     this.callbackError = page.getByRole('group', { name: 'The callback data failed validation' });
   }
 
+  private getTaskContainer(taskName?: string): Locator {
+    const taskContainer = this.page.locator('exui-case-task');
+    return taskName ? taskContainer.filter({ hasText: taskName }) : taskContainer;
+  }
+
   async navigateToTasks(): Promise<void> {
     await expect(this.tasksTab).toBeVisible();
     await this.tasksTab.click();
@@ -57,10 +62,17 @@ export class TaskUiChecks {
   /**
    * Asserts the expected actions are shown. By default every other action must be
    * hidden; pass checkOthersHidden: false to only check the expected ones.
+   * Actions in notChecked are skipped entirely (neither visible nor hidden is asserted).
    */
   async assertOnlyManagementActions(
     actions: readonly TaskManagementAction[],
-    { checkOthersHidden = true }: { checkOthersHidden?: boolean } = {}
+    {
+      checkOthersHidden = true,
+      notChecked = []
+    }: {
+      checkOthersHidden?: boolean;
+      notChecked?: readonly TaskManagementAction[];
+    } = {}
   ): Promise<void> {
     const manageSection = this.getManageSection();
 
@@ -82,46 +94,32 @@ export class TaskUiChecks {
     }
   }
 
-  async assignTaskToMe(): Promise<void> {
-    const assignToMeLink = this.page.locator('#action_claim');
+  async assignTaskToMe(taskName?: string): Promise<void> {
+    const assignToMeLink = this.getTaskContainer(taskName).locator('#action_claim');
 
     await expect(assignToMeLink).toBeVisible();
     await assignToMeLink.click();
     await expect(assignToMeLink).not.toBeVisible();
   }
 
-  async markTaskAsDone(): Promise<void> {
-    const markAsDoneLink = this.getManageSection().getByText(
-      'Mark as done',
-      { exact: true }
-    );
+  async markTaskAsDone(taskName?: string): Promise<void> {
+    const markAsDoneLink = this.getTaskContainer(taskName).getByText('Mark as done', { exact: true });
 
     await expect(markAsDoneLink).toBeVisible();
     await markAsDoneLink.click();
 
-    const confirmationButton = this.page.getByRole('button', {
-      name: 'Mark as done',
-      exact: true
-    });
-
+    const confirmationButton = this.page.getByRole('button', { name: 'Mark as done', exact: true });
     await expect(confirmationButton).toBeVisible();
     await confirmationButton.click();
   }
 
-  async cancelTask(): Promise<void> {
-    const cancelTaskLink = this.getManageSection().getByText(
-      'Cancel task',
-      { exact: true }
-    );
+  async cancelTask(taskName?: string): Promise<void> {
+    const cancelTaskLink = this.getTaskContainer(taskName).getByText('Cancel task', { exact: true });
 
     await expect(cancelTaskLink).toBeVisible();
     await cancelTaskLink.click();
 
-    const confirmationButton = this.page.getByRole('button', {
-      name: 'Cancel task',
-      exact: true
-    });
-
+    const confirmationButton = this.page.getByRole('button', { name: 'Cancel task', exact: true });
     await expect(confirmationButton).toBeVisible();
     await confirmationButton.click();
   }
@@ -148,7 +146,7 @@ export class TaskUiChecks {
     userName: string,
     userEmail: string
   ): Promise<void> {
-    await this.chooseUserForTask('Assign task', 'Assign', userName, userEmail);
+    await this.chooseUserForTask('Assign task', 'Assign', userName, userEmail, 'CTSC');
   }
 
   async reassignTaskToUser(
@@ -156,14 +154,15 @@ export class TaskUiChecks {
     userEmail: string,
     roleType: 'CTSC' | 'Judicial' = 'CTSC'
   ): Promise<void> {
-    await this.chooseUserForTask('Reassign task', 'Reassign', userName, userEmail);
+    await this.chooseUserForTask('Reassign task', 'Reassign', userName, userEmail, roleType);
   }
 
   private async chooseUserForTask(
     actionName: 'Assign task' | 'Reassign task',
     confirmButtonName: 'Assign' | 'Reassign',
     userName: string,
-    userEmail: string
+    userEmail: string,
+    roleType: 'CTSC' | 'Judicial'
   ): Promise<void> {
     const actionLink = this.getManageSection().getByText(
       actionName,
@@ -345,12 +344,12 @@ export class TaskUiChecks {
 
   async closeTask(taskName: TaskName, action: TaskManagementAction): Promise<void> {
     await this.waitForTaskVisibility(taskName, true);
-    await this.assignTaskToMe();
+    await this.assignTaskToMe(taskName);
     if (action === 'Mark as done') {
-      await this.markTaskAsDone();
+      await this.markTaskAsDone(taskName);
     }
     else if (action === 'Cancel task') {
-      await this.cancelTask();
+      await this.cancelTask(taskName);
     }
     await this.assertTaskNotVisible(taskName);
   }
