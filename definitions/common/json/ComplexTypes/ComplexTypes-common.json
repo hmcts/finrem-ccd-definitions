@@ -83,6 +83,15 @@
   {
     "LiveFrom": "18/09/2026",
     "ID": "notificationAuditEntry",
+    "ListElementCode": "notificationIdentifier",
+    "FieldType": "Text",
+    "ElementLabel": "Notification Identifier",
+    "SecurityClassification": "Public",
+    "Searchable": "N"
+  },
+  {
+    "LiveFrom": "18/09/2026",
+    "ID": "notificationAuditEntry",
     "ListElementCode": "letterId",
     "FieldType": "Text",
     "ElementLabel": "Letter ID",
