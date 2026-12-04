@@ -94,14 +94,13 @@ export class ConsentedEventApi {
 
   /**
    * Takes a refused case (Consent Order Not Approved) back to the judge:
-   * Send Order, the solicitor's Respond To Order, then Assign To Judge, which
-   * creates the Review Application task again (the re-review).
+   * the solicitor's Respond To Order, then Assign To Judge, which creates the
+   * Review Application task again (the re-review).
+   * Expects the case in awaitingResponse: the refusal callback moves it there
+   * directly, so Send Order (orderMade only) is not part of this flow.
    * The amended consent order is a new upload, so it belongs to this case only.
    */
   static async returnRefusedOrderToJudge(caseId: string): Promise<void> {
-    await this.updateCaseWorkerSteps(caseId, [
-      { event: ConsentedEvents.sendRefusedOrder.ccdCallback }
-    ]);
     const { email, password } = config.applicant_solicitor;
     const amendedConsentOrder = await new DocumentClient(email, password)
       .uploadCaseDocument(CaseType.Consented, 'amended-consent-order.pdf');
@@ -120,6 +119,12 @@ export class ConsentedEventApi {
         event: ConsentedEvents.assignToJudgeFromRespondToOrder.ccdCallback,
         payload: PayloadPath.Consented.assignToJudgeFromRespondToOrder
       }
+    ]);
+  }
+
+  static async caseworkerUploadApprovedOrder(caseId: string) {
+    await this.updateCaseWorkerSteps(caseId, [
+      { event: ConsentedEvents.uploadApprovedOrder.ccdCallback, payload: PayloadPath.Consented.uploadApprovedOrder }
     ]);
   }
 }
