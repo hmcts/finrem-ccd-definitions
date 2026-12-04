@@ -36,8 +36,16 @@ xui-webapp:
       SERVICES_CCD_CASE_ASSIGNMENT_API: http://${SERVICE_NAME}-aac-manage-case-assignment
       SERVICES_TERMS_AND_CONDITIONS: http://xui-terms-and-conditions-${SERVICE_FQDN}
       JURISDICTIONS: DIVORCE
-      FINREM_WORK_ALLOCATION_ENABLED: false
       FEATURE_WORKALLOCATION_ENABLED: ${ENABLE_WA}
+      HEALTH_ROLE_ASSIGNMENT_API: http://${SERVICE_NAME}-am-role-assignment-service/health
+      SERVICES_WORK_ALLOCATION_TASK_API: http://${SERVICE_NAME}-wa-task-management-api
+      SERVICES_WA_WORKFLOW_API_URL: http://${SERVICE_NAME}-wa-workflow-api
+      SERVICES_ROLE_ASSIGNMENT_API: http://${SERVICE_NAME}-am-role-assignment-service
+      SERVICES_ROLE_ASSIGNMENT_MAPPING_API: http://${SERVICE_NAME}-am-org-role-mapping-service
+      WA_SUPPORTED_JURISDICTIONS: DIVORCE
+      FINREM_WORK_ALLOCATION_ENABLED: ${ENABLE_WA}
+      GLOBAL_SEARCH_SERVICES: "IA,CIVIL,PRIVATELAW,PUBLICLAW,EMPLOYMENT,ST_CIC,DIVORCE"
+      SERVICE_REF_DATA_MAPPING: '[{"service":"IA", "serviceCodes":["BFA1"]}, {"service":"CIVIL", "serviceCodes":["AAA6", "AAA7"]}, {"service":"PRIVATELAW", "serviceCodes":["ABA5"]}, {"service":"PUBLICLAW", "serviceCodes":["ABA3"]}, {"service":"SSCS", "serviceCodes":["BBA3"]}, {"service":"ST_CIC", "serviceCodes":["BBA2"]}, {"service":"EMPLOYMENT", "serviceCodes":["BHA1"]}, {"service":"DIVORCE", "serviceCodes":["ABA1", "ABA2"]}, {"service":"PROBATE", "serviceCodes":["ABA6"]}, {"service":"PCS", "serviceCodes":["AAA3"]}]'
 
 xui-mo-webapp:
   enabled: true
@@ -97,6 +105,7 @@ finrem-cos:
       CASE_DOCUMENT_AM_URL: http://${SERVICE_NAME}-cdam
       CRON_CFV_CATEGORISATION_TASK_ENABLED: true
       MANAGE_CASE_UI_BASE_URL: https://xui-${SERVICE_FQDN}
+      GLOBAL_SEARCH_ENABLED: true
     keyVaults:
       finrem:
         secrets:
@@ -136,8 +145,7 @@ ccd:
     elastic:
       enabled: true
     ras:
-      enabled: ${ENABLE_WA}
-
+      enabled: true
 
   ingressHost: ${SERVICE_FQDN}
   ingressIP: ${INGRESS_IP}
@@ -190,18 +198,21 @@ ccd:
         IDAM_DATA_STORE_SYSTEM_USER_USERNAME: ${IDAM_DATA_STORE_SYSTEM_USER_USERNAME}
         IDAM_DATA_STORE_SYSTEM_USER_PASSWORD: ${IDAM_DATA_STORE_SYSTEM_USER_PASSWORD}
         CASE_DOCUMENT_AM_URL: http://${SERVICE_NAME}-cdam
-        ROLE_ASSIGNMENT_URL: http://am-role-assignment-service-aat.service.core-compute-aat.internal
+        ROLE_ASSIGNMENT_URL: http://${SERVICE_NAME}-am-role-assignment-service
         ELASTIC_SEARCH_ENABLED: true
         ELASTIC_SEARCH_HOSTS: ${SERVICE_NAME}-es-master:9200
         ELASTIC_SEARCH_DATA_NODES_HOSTS: http://${SERVICE_NAME}-es-master:9200
         ENABLE_ATTRIBUTE_BASED_ACCESS_CONTROL: true
         ENABLE_PSEUDO_ROLE_ASSIGNMENTS_GENERATION: true
         ENABLE_PSEUDO_ACCESS_PROFILES_GENERATION: true
+        DATA_STORE_DEFAULT_LOG_LEVEL: DEBUG
         UPLOAD_TIMESTAMP_FEATURED_CASE_TYPES: FinancialRemedyContested, FinancialRemedyMVP2
       ingressHost: ccd-data-store-api-${SERVICE_FQDN}
 
   am-role-assignment-service:
     java:
+      image: hmctsprod.azurecr.io/am/role-assignment-service:latest
+      imagePullPolicy: Always
       disableKeyVaults: true
       devmemoryRequests: 1024Mi
       devcpuRequests: 500m
@@ -403,25 +414,25 @@ ccd:
               target => "data"
               remove_field => ["json_data"]
               }
-        
+
               json{
                   source => "json_supplementary_data"
                   target => "supplementary_data"
                   remove_field => ["json_supplementary_data"]
               }
-        
+
               json{
                   source => "json_data_classification"
                   target => "data_classification"
                   remove_field => ["json_data_classification"]
               }
-        
+
               if [data][SearchCriteria] {
                   clone {
                       clones => ["SearchCriteria"]
                   }
               }
-        
+
               if [type] == "SearchCriteria" {
                   if [data][SearchCriteria] {
                       mutate {
@@ -473,20 +484,20 @@ ccd:
                         rename => {"[data_classification][caseNameHmctsInternal]" => "[data_classification_new][caseNameHmctsInternal]" }
                       }
                   }
-        
+
                   if [data_classification][caseManagementCategory] {
                       mutate {
                         rename => {"[data_classification][caseManagementCategory]" => "[data_classification_new][caseManagementCategory]" }
                       }
                   }
                   mutate { remove_field =>[ "data" ,"supplementary_data", "data_classification", "last_state_modified_date", "type","last_modified", "created_date" ] }
-        
+
                   mutate {
                           rename => { "[data_new]" => "data" }
                           rename => { "[supplementary_data_new]"  => "supplementary_data" }
                           rename => { "[data_classification_new]"  => "data_classification" }
                   }
-        
+
                   mutate {
                     add_field => { "index_id" => "global_search" }
                   }
@@ -560,3 +571,213 @@ ccd-case-document-am-api:
       CASE_DOCUMENT_AM_API_S2S_SECRET: ${CASE_DOCUMENT_AM_API_S2S_SECRET}
       CASE_DOCUMENT_S2S_AUTHORISED_SERVICES: finrem_case_orchestration,cd_case_document_am_api,ccd_gw,xui_webapp,ccd_data,bulk_scan_processor
     keyVaults: []
+
+am-org-role-mapping-service:
+  enabled: ${ENABLE_WA}
+  java:
+    image: hmctsprod.azurecr.io/am/org-role-mapping-service:latest
+    disableKeyVaults: true
+    ingressHost: am-org-role-mapping-service-${SERVICE_FQDN}
+    releaseNameOverride: ${SERVICE_NAME}-am-org-role-mapping-service
+    secrets:
+      SB_ACCESS_KEY:
+        secretRef: financial-remedy-sb-preview
+        key: primaryKey
+      SB_CONNECTION_STRING:
+        secretRef: financial-remedy-sb-preview
+        key: connectionString
+      ORG_ROLE_MAPPING_DB_PASSWORD:
+        secretRef: postgres
+        key: PASSWORD
+        disabled: false
+    keyVaults: []
+    devcpuRequests: 500m
+    devmemoryRequests: 1Gi
+    devcpuLimits: 1
+    devmemoryLimits: 4Gi
+    imagePullPolicy: Always
+    environment:
+      ROLE_ASSIGNMENT_URL: http://${SERVICE_NAME}-am-role-assignment-service
+      ROLE_ASSIGNMENT_APP_URL: http://${SERVICE_NAME}-am-role-assignment-service
+      AMQP_SHARED_ACCESS_KEY_NAME: RootManageSharedAccessKey
+      AMQP_HOST: "financial-remedy-servicebus-preview.servicebus.windows.net"
+      CRD_SUBSCRIPTION_NAME: "{{ .Release.Name}}-crd-topic"
+      JRD_SUBSCRIPTION_NAME: "{{ .Release.Name}}-jrd-topic"
+      CRD_TOPIC_NAME: "{{ .Release.Name}}-crd-topic"
+      JRD_TOPIC_NAME: "{{ .Release.Name}}-jrd-topic"
+      AMQP_CRD_SHARED_ACCESS_KEY_VALUE: "$(SB_ACCESS_KEY)"
+      AMQP_JRD_SHARED_ACCESS_KEY_VALUE: "$(SB_ACCESS_KEY)"
+      AM_ORG_ROLE_MAPPING_SERVICE_SECRET: ${AM_ORG_ROLE_MAPPING_SERVICE_SECRET}
+      ORM_IDAM_CLIENT_ID: ${ORM_IDAM_CLIENT_ID}
+      ORG_ROLE_MAPPING_IDAM_CLIENT_SECRET: ${ORG_ROLE_MAPPING_IDAM_CLIENT_SECRET}
+      ORG_ROLE_MAPPING_IDAM_ADMIN_PASSWORD: ${ORG_ROLE_MAPPING_IDAM_ADMIN_PASSWORD}
+      ORG_ROLE_MAPPING_DB_HOST: financial-remedy-preview.postgres.database.azure.com
+      ORG_ROLE_MAPPING_DB_NAME: "pr-${CHANGE_ID}-org-role-mapping"
+      ORG_ROLE_MAPPING_DB_USERNAME: hmcts
+      ORG_ROLE_MAPPING_DB_PORT: 5432
+      ORG_ROLE_MAPPING_DB_OPTIONS: "?stringtype=unspecified&reWriteBatchedInserts=true&sslmode=require"
+      TESTING_SUPPORT_ENABLED: true
+      REFRESH_BULK_ASSIGNMENT_INCLUDE_BOOKINGS: true
+      DB_FEATURE_FLAG_ENABLE: st_cic_wa_1_0
+      ORM_ENV: pr
+
+wa:
+  enabled: ${ENABLE_WA}
+  wa:
+    postgresql:
+      enabled: false
+  global:
+    postgresUsername: hmcts
+    postgresSecret: postgres
+    postgresHost: financial-remedy-preview.postgres.database.azure.com
+    databaseNamePrefix: "pr-${CHANGE_ID}-"
+
+  camunda-bpm:
+    java:
+      ingressHost: camunda-${SERVICE_FQDN}
+      devcpuRequests: 500m
+      devmemoryRequests: 1Gi
+      devcpuLimits: 2
+      devmemoryLimits: 4Gi
+      environment:
+        CAMUNDA_DB_CONN_OPTIONS: "?stringtype=unspecified&reWriteBatchedInserts=true&sslmode=require"
+        S2S_SECRET_CAMUNDA_BPM: ${S2S_SECRET_CAMUNDA_BPM}
+
+  wa-task-management-api:
+    java:
+      disableKeyVaults: true
+      ingressHost: wa-task-management-api-${SERVICE_FQDN}
+      devcpuRequests: 500m
+      devmemoryRequests: 1Gi
+      devcpuLimits: 2
+      devmemoryLimits: 4Gi
+      environment:
+        CAMUNDA_URL: "http://{{ .Release.Name }}-camunda/engine-rest"
+        IDAM_URL: "https://idam-api.{{ .Values.global.environment }}.platform.hmcts.net"
+        S2S_URL: "http://rpe-service-auth-provider-{{ .Values.global.environment }}.service.core-compute-{{ .Values.global.environment }}.internal"
+        OPEN_ID_IDAM_URL: "https://idam-web-public.{{ .Values.global.environment }}.platform.hmcts.net"
+        ROLE_ASSIGNMENT_URL: http://${SERVICE_NAME}-am-role-assignment-service
+        ALLOWED_JURISDICTIONS: wa,divorce
+        ALLOWED_CASE_TYPES: financialremedymvp2,financialremedycontested
+        LAUNCH_DARKLY_SDK_KEY: ${WA_LAUNCH_DARKLY_SDK_KEY}
+        MANDATORY_TASK_FIELD_CHECK_ENABLED: true
+        CCD_DATA_STORE_URL: http://${SERVICE_NAME}-ccd-data-store-api
+        S2S_SECRET_TASK_MANAGEMENT_API: ${S2S_SECRET_TASK_MANAGEMENT_API}
+        WA_IDAM_CLIENT_SECRET: ${WA_IDAM_CLIENT_SECRET}
+        WA_SYSTEM_PASSWORD: ${WA_SYSTEM_PASSWORD}
+        WA_SYSTEM_USERNAME: ${WA_SYSTEM_USERNAME}
+
+  wa-case-event-handler:
+    java:
+      disableKeyVaults: true
+      ingressHost: wa-case-event-handler-${SERVICE_FQDN}
+      releaseNameOverride: ${SERVICE_NAME}-wa-case-event-handler
+      secrets:
+        AZURE_SERVICE_BUS_CONNECTION_STRING:
+          secretRef: financial-remedy-sb-preview
+          key: connectionString
+      devcpuRequests: 500m
+      devmemoryRequests: 1Gi
+      devcpuLimits: 2
+      devmemoryLimits: 4Gi
+      environment:
+        CAMUNDA_URL: "http://{{ .Release.Name }}-camunda/engine-rest"
+        CCD_URL: "http://{{ .Release.Name }}-ccd-data-store-api"
+        CCD_SEARCH_URL: "http://{{ .Release.Name }}-ccd-data-store-api"
+        LAUNCH_DARKLY_SDK_KEY: ${WA_LAUNCH_DARKLY_SDK_KEY}
+        ROLE_ASSIGNMENT_URL: http://${SERVICE_NAME}-am-role-assignment-service
+        S2S_SECRET_CASE_EVENT_HANDLER: ${S2S_SECRET_CASE_EVENT_HANDLER}
+        WA_WORKFLOW_API_URL: "http://{{ .Release.Name }}-wa-workflow-api"
+        WA_TASK_MANAGEMENT_API_URL: "http://{{ .Release.Name }}-wa-task-management-api"
+        WA_IDAM_CLIENT_SECRET: ${WA_IDAM_CLIENT_SECRET}
+        AZURE_SERVICE_BUS_TOPIC_NAME: ${SERVICE_NAME}-ccd-case-events
+        AZURE_SERVICE_BUS_SUBSCRIPTION_NAME: ${SERVICE_NAME}-ccd-case-events
+        AZURE_SERVICE_BUS_CCD_CASE_EVENTS_SUBSCRIPTION_NAME: ${SERVICE_NAME}-ccd-case-events
+
+  wa-task-monitor:
+    java:
+      disableKeyVaults: true
+      ingressHost: wa-task-monitor-${SERVICE_FQDN}
+      environment:
+        S2S_SECRET_TASK_MONITOR: ${S2S_SECRET_TASK_MONITOR}
+        WA_IDAM_CLIENT_SECRET: ${WA_IDAM_CLIENT_SECRET}
+        WA_SYSTEM_PASSWORD: ${WA_SYSTEM_PASSWORD}
+        WA_SYSTEM_USERNAME: ${WA_SYSTEM_USERNAME}
+        WA_TASK_MANAGEMENT_API_URL: http://{{ .Release.Name }}-wa-task-management-api
+
+  wa-workflow-api:
+    java:
+      disableKeyVaults: true
+      devcpuRequests: 500m
+      devmemoryRequests: 1Gi
+      devcpuLimits: 2
+      devmemoryLimits: 4Gi
+      environment:
+        DB_READER_USERNAME: "hmcts"
+        LAUNCH_DARKLY_SDK_KEY: ${WA_LAUNCH_DARKLY_SDK_KEY}
+        S2S_SECRET_WORKFLOW_API: ${S2S_SECRET_WORKFLOW_API}
+
+  wa-message-cron-service:
+    job:
+      schedule: "*/1 * * * *"
+      releaseNameOverride: "{{ .Release.Name }}-wa-message-cron"
+
+  wa-initiation-batch:
+    job:
+      schedule: "*/1 * * * *"
+      releaseNameOverride: "{{ .Release.Name }}-wa-task-batch"
+
+  wa-initiation-failures-batch:
+    job:
+      kind: CronJob
+      schedule: "*/1 * * * *"
+
+  wa-reconfiguration-batch:
+    job:
+      schedule: "*/1 * * * *"
+      releaseNameOverride: "{{ .Release.Name }}-reconfiguration"
+
+  wa-termination-batch:
+    job:
+      schedule: "*/1 * * * *"
+      releaseNameOverride: "{{ .Release.Name }}-termination-batch"
+
+servicebusPrimary:
+  enabled: true
+  releaseNameOverride: ${SERVICE_NAME}
+  resourceGroup: financial-remedy-aso-preview-rg
+  sbNamespace: financial-remedy-servicebus-preview
+  azureName: financial-remedy-sb-preview
+  secretName: financial-remedy-sb-preview
+  setup:
+    topics:
+      - name: ccd-case-events
+        subscriptionNeeded: yes
+        requiresSession: true
+
+ccd-message-publisher:
+  enabled: true
+  servicebusPrimary:
+    enabled: false
+  java:
+    ingressHost: ccd-message-publisher-${SERVICE_FQDN}
+    releaseNameOverride: ${SERVICE_NAME}-ccd-message-publisher
+    disableKeyVaults: true
+    devcpuRequests: 500m
+    devmemoryRequests: 1Gi
+    devcpuLimits: 1
+    devmemoryLimits: 4Gi
+    environment:
+      DATA_STORE_DB_HOST: financial-remedy-preview.postgres.database.azure.com
+      DATA_STORE_DB_NAME: "pr-${CHANGE_ID}-data-store"
+      DATA_STORE_DB_USERNAME: hmcts
+      DATA_STORE_DB_OPTIONS: "?stringtype=unspecified&reWriteBatchedInserts=true&sslmode=require"
+      CCD_CASE_EVENTS_DESTINATION: ${SERVICE_NAME}-ccd-case-events
+    secrets:
+      SERVICE_BUS_CONNECTION_STRING:
+        secretRef: financial-remedy-sb-preview
+        key: connectionString
+      DATA_STORE_DB_PASSWORD:
+        secretRef: postgres
+        key: PASSWORD
+        disabled: false
