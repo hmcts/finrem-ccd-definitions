@@ -91,6 +91,19 @@ export class ConsentedCaseFactory {
     ]);
   }
 
+  // Issued (Referred to Judge), then refused with the Other reason (Consent Order Not Approved).
+  static async createConsentedCaseUpToOrderNotApproved(
+    otherReason: string,
+    replacements: ReplacementAction[] = [],
+    options: ConsentedCaseOptions = {}
+  ): Promise<string> {
+    return this.buildConsentedCaseWithSteps([
+      (id) => {return ConsentedEventApi.solicitorSubmitCaseWithFeeAccount(id);},
+      (id) => {return ConsentedEventApi.ctscAdminIssueSubmittedApplication(id);},
+      (id) => {return ConsentedEventApi.judgeRefuseOrder(id, otherReason);}
+    ], replacements, options);
+  }
+
   static async createConsentedCaseUpToCreateFlag(): Promise<string> {
     return this.buildConsentedCaseWithSteps([
       (id) => {return ConsentedEventApi.solicitorSubmitCase(id);},
