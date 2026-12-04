@@ -23,7 +23,7 @@ test.describe('Consented - Application Not Approved', { tag: ['@Consented', '@Ju
 
     await test.step('Login to Manage Case as Judge', async (): Promise<void> => {
       await manageCaseDashboardPage.visit();
-      await loginPage.loginAsRole('judge');
+      await loginPage.loginJudge();
       await manageCaseDashboardPage.navigateToCase(caseId);
     });
 

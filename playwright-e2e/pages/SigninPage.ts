@@ -27,15 +27,11 @@ export class SigninPage extends BaseJourneyPage {
   }
 
   async loginCaseworker(): Promise<void> {
-    await this.loginWaitForPath(
-      config.caseWorker.email,
-      config.caseWorker.password,
-      config.manageCaseBaseURL,
-      [
-        config.loginPaths.cases,
-        config.loginPaths.worklist
-      ]
-    );
+    this.loginAsRole('caseWorker');
+  }
+
+  async loginJudge(): Promise<void> {
+    this.loginAsRole('judge');
   }
 
   async loginAsRole(role: 'caseWorker' | 'judge'): Promise<void> {
