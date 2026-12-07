@@ -89,6 +89,7 @@ import { StopRepresentingClientPage } from '../pages/events/stop-representing-cl
 import { CloseCasePage } from '../pages/events/close-case/CloseCasePage.ts';
 import { TaskUiChecks } from '../pages/WAtasks/TaskUiChecks.ts';
 import { JudgeSession } from '../pages/WAtasks/JudgeSession.ts';
+import { GlobalSearchPage } from '../pages/GlobalSearchPage.ts';
 import { ReviewApplicationTask } from '../pages/WAtasks/ReviewApplicationTask.ts';
 import { AttachScannedDocumentsPage } from '../pages/events/attach-scanned-doc/AttachScannedDocumentsPage.ts';
 import { HwfFeeAccountDebitedPage } from '../pages/events/hwf-fee-account-debited/HwfFeeAccountDebitedPage.ts';
@@ -175,6 +176,7 @@ type CreateFixtures = {
   closeCasePage: CloseCasePage;
   taskUiChecks: TaskUiChecks;
   judgeSession: JudgeSession;
+  globalSearchPage: GlobalSearchPage;
   reviewApplicationTask: ReviewApplicationTask;
   attachScannedDocumentsPage: AttachScannedDocumentsPage;
 };
@@ -413,6 +415,9 @@ export const test = base.extend<CreateFixtures>({
   },
   judgeSession: async ({ page, loginPage, manageCaseDashboardPage }, use) => {
     await use(new JudgeSession(page, loginPage, manageCaseDashboardPage));
+  },
+  globalSearchPage: async ({ page }, use) => {
+    await use(new GlobalSearchPage(page));
   },
   reviewApplicationTask: async ({
     page,
