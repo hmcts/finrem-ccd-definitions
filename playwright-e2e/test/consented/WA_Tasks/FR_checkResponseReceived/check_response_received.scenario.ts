@@ -43,7 +43,8 @@ export const TASK_CREATING_EVENT: HistoryEvent = {
 };
 
 export const completionEvents: readonly CompletionEventScenario[] = [
-  { event: ConsentedEvents.issueApplicationFromInfoReceived, expectedState: 'Application Issued' },
+  // Issue Application ends in referredToJudge (DFR-5643), shown as Awaiting Judicial Response.
+  { event: ConsentedEvents.issueApplicationFromInfoReceived, expectedState: 'Awaiting Judicial Response' },
   { event: ConsentedEvents.awaitingInformation, expectedState: 'Awaiting Information' },
   { event: CommonEvents.createGeneralEmail, expectedState: INFORMATION_RECEIVED_STATE },
   { event: ConsentedEvents.createGeneralLetter, expectedState: INFORMATION_RECEIVED_STATE },
