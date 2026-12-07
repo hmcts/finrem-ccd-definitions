@@ -300,9 +300,15 @@ export class TaskUiChecks {
   }
 
   // Runs a task's Next steps event that has no input pages, only Submit.
+  // Waits for Manage Case to leave the event page (/trigger/) and show the
+  // case tabs again, so a following reload doesn't reopen the event.
   async submitEventFromTask(eventName: string): Promise<void> {
     await this.selectTaskNextStep(eventName);
     await this.selectButton('Submit');
+    await this.page.waitForURL((url) => {
+      return !url.pathname.includes('/trigger/');
+    });
+    await expect(this.tasksTab).toBeVisible();
   }
 
   private async selectButton(buttonName: string): Promise<void> {

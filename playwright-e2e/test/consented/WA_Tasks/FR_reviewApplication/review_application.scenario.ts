@@ -192,10 +192,9 @@ export const actionOptions = (scenario: Scenario): ActionOptions => {
   };
 };
 
-// Approve Application runs on every PR build (@preview), as the main way a
-// judge completes the task.
-export const scenarioTags = (scenario: Scenario): string[] => {
-  return scenario.completionAction === APPROVE_APPLICATION ? ['@waTasks', '@preview'] : ['@waTasks'];
+// WA tests don't run on PR builds (no @preview tag); they run with @waTasks.
+export const scenarioTags = (_scenario: Scenario): string[] => {
+  return ['@waTasks'];
 };
 
 const roleNames = { leadJudge: 'Lead judge', judge: 'Judge' } as const;
