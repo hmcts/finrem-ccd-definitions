@@ -107,8 +107,18 @@ export class WorkAllocationTabsPage {
     const tab = this.getTab(tabName);
 
     await expect(tab).toBeVisible();
+    // Clicking the tab we're already on (e.g. My work straight after sign-in)
+    // sends no new task list request, so reload the page instead.
+    const tabPath = await tab.getAttribute('href');
+    const alreadyOnTab = tabPath !== null
+      && new URL(this.page.url()).pathname === new URL(tabPath, this.page.url()).pathname;
     const taskListLoaded = this.waitForTaskList();
-    await tab.click();
+
+    if (alreadyOnTab) {
+      await this.page.reload({ waitUntil: 'domcontentloaded' });
+    } else {
+      await tab.click();
+    }
     await taskListLoaded;
 
     const taskLink = this.getTaskLink(identity);
