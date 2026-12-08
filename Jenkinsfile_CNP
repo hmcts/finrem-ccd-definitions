@@ -11,6 +11,10 @@ AppPipelineConfig pipelineConf
 
 def yarnBuilder = new uk.gov.hmcts.contino.YarnBuilder(this)
 
+String vaultEnv = params.RUNNING_ENV.startsWith('pr') ? 'aat' : params.RUNNING_ENV
+String solicitorIdSuffix = vaultEnv == 'demo' ? '_DEMO' : ''
+String judgeIdSuffix = vaultEnv == 'demo' ? '_DEMO' : ''
+
 def prodFinremSecrets = [
         secret('fixedlists-consented-judgedetails-1', 'FIXEDLISTS_CONSENTED_JUDGEDETAILS_1'),
         secret('fixedlists-consented-judgedetails-2', 'FIXEDLISTS_CONSENTED_JUDGEDETAILS_2'),
@@ -41,12 +45,12 @@ def nonProdFinremSecrets = [
         secret('password-solicitor', 'PASSWORD_SOLICITOR'),
         secret('username-caseworker', 'USERNAME_CASEWORKER'),
         secret('password-caseworker', 'PASSWORD_CASEWORKER'),
-        secret('fr-judge-username','USERNAME_JUDGE'),
+        secret('fr-judge-username', 'USERNAME_JUDGE'),
         secret('fr-judge-password', 'PASSWORD_JUDGE'),
-        secret('fr-judge-id', 'PLAYWRIGHT_JUDGE_ID'),
+        secret('fr-judge-id', "PLAYWRIGHT_JUDGE_ID${judgeIdSuffix}"),
         secret('fr-wa-judge-username', 'WA_JUDGE_LOPEZ_USERNAME'),
-        secret('fr-wa-judge-password', 'WA_JUDGE_PASSWORD'),
-        secret('fr-wa-judge-id', 'PLAYWRIGHT_WA_JUDGE_ID'),
+        secret('fr-wa-judge-password', "WA_JUDGE_PASSWORD${judgeIdSuffix}"),
+        secret('fr-wa-judge-id', "WA_JUDGE_ID${judgeIdSuffix}"),
         secret('idam-client-secret', 'IDAM_CLIENT_SECRET'),
         secret('ccd-submission-s2s-auth-secret', 'CCD_SUBMIT_S2S_SECRET'),
         secret('finrem-doc-s2s-auth-secret', 'FINREM_DOC_GEN_SERVICE_S2S_KEY'),
