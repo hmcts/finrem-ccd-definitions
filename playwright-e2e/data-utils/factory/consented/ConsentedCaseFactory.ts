@@ -39,13 +39,14 @@ export class ConsentedCaseFactory {
   }
 
   static async createConsentedCaseUpToApplicationPaymentSubmission(
-    replacements: ReplacementAction[] = []
+    replacements: ReplacementAction[] = [],
+    options: ConsentedCaseOptions = {}
   ): Promise<string> {
     return this.buildConsentedCaseWithSteps(
       [
         (id) => { return ConsentedEventApi.solicitorSubmitCase(id); }
       ],
-      replacements
+      replacements, options
     );
   }
 

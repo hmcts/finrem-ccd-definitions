@@ -1,27 +1,27 @@
 import { test } from '../../../../fixtures/fixtures.ts';
 import config from '../../../../config/config.ts';
 import { DateHelper } from '../../../../data-utils/DateHelper.ts';
-import { ConsentedCaseFactory } from '../../../../data-utils/factory/consented/ConsentedCaseFactory.ts';
 import type { ManageCaseDashboardPage } from '../../../../pages/ManageCaseDashboardPage.ts';
 import type { SigninPage } from '../../../../pages/SigninPage.ts';
 import type { TaskCompletionAction } from '../../../../pages/WAtasks/TaskScenario.ts';
 import {
   AMEND_FINAL_ORDER,
+  createProcessApprovedOrderCase,
   processApprovedOrder,
   processApprovedOrderUserScenarios
 } from './process_approved_order.scenario.ts';
-import {TaskCompletionEventName, TaskName} from '../../../../pages/WAtasks/TaskTypes.ts';
-import {ConsentedEventApi} from '../../../../data-utils/api/consented/ConsentedEventApi.ts';
+import { TaskCompletionEventName, TaskName } from '../../../../pages/WAtasks/TaskTypes.ts';
+import { ConsentedEventApi } from '../../../../data-utils/api/consented/ConsentedEventApi.ts';
 
 const TASK_NAME = processApprovedOrder.taskName;
 type LoginCredentials = {
-    email: string;
-    password: string;
+  email: string;
+  password: string;
 };
 
 type SessionPages = {
-    loginPage: SigninPage;
-    manageCaseDashboardPage: ManageCaseDashboardPage;
+  loginPage: SigninPage;
+  manageCaseDashboardPage: ManageCaseDashboardPage;
 };
 
 const loginAndOpenCase = async (
@@ -56,8 +56,7 @@ test.describe('Process approved order task tests', () => {
           loginPage,
           manageCaseDashboardPage
         };
-        const caseId = await ConsentedCaseFactory
-          .createConsentedCaseUpToApplicationPaymentSubmission();
+        const caseId = await createProcessApprovedOrderCase();
 
         const completeTask = async (
           action: TaskCompletionAction
@@ -78,8 +77,10 @@ test.describe('Process approved order task tests', () => {
 
         await test.step(`${user.name} can see and assign the task`, async () => {
           await loginAndOpenCase(user, caseId, sessionPages);
-          await taskUiChecks.submitTask(TaskName.CheckHelpWithFees,
-            TaskCompletionEventName.HWFAcceptedAndIssue);
+          await taskUiChecks.submitTask(
+            TaskName.CheckHelpWithFees,
+            TaskCompletionEventName.HWFAcceptedAndIssue
+          );
           await ConsentedEventApi.caseworkerUploadApprovedOrder(caseId);
 
           await taskUiChecks.assertTaskUI(
@@ -124,10 +125,11 @@ test.describe('Process approved order task tests', () => {
         loginPage,
         manageCaseDashboardPage
       };
-      const caseId = await ConsentedCaseFactory
-        .createConsentedCaseUpToApplicationPaymentSubmission();
-      await taskUiChecks.submitTask(TaskName.CheckHelpWithFees,
-        TaskCompletionEventName.HWFAcceptedAndIssue);
+      const caseId = await createProcessApprovedOrderCase();
+      await taskUiChecks.submitTask(
+        TaskName.CheckHelpWithFees,
+        TaskCompletionEventName.HWFAcceptedAndIssue
+      );
       await ConsentedEventApi.caseworkerUploadApprovedOrder(caseId);
 
       await test.step('Team Leader assigns the task to themselves', async () => {
