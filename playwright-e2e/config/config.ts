@@ -13,6 +13,9 @@ const waJudgePassword = env.startsWith('demo')
 // Any new data added below will immediately be available wherever config is imported.
 const configuration = {
 
+  runningEnv: env,
+  isDemo: env.startsWith('demo'),
+
   waEnabled: String(process.env.ENABLE_WA ?? 'true').toLowerCase() === 'true',
 
   // URLs
@@ -108,6 +111,15 @@ const configuration = {
       judgeTitle: 'Her Honour Judge',
       surname: 'Matthews',
       email: process.env.WA_JUDGE_BETTY_MATTHEWS_USERNAME || '',
+      password: waJudgePassword,
+    },
+    // Demo only: South East (JRD region 5). Used as a judge from outside the
+    // case's region in the global search tests.
+    williamPage: {
+      name: 'William Page',
+      judgeTitle: 'His Honour Judge',
+      surname: 'Page',
+      email: process.env.WA_JUDGE_WILLIAM_PAGE_USERNAME || '',
       password: waJudgePassword,
     },
   },
