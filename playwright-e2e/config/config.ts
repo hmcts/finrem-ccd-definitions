@@ -188,12 +188,16 @@ const configuration = {
   },
 
   ctsc_admin: {
-    email: process.env.CTSC_ADMIN_USERNAME || '',
+    email: env.startsWith('demo')
+      ? (process.env.CTSC_ADMIN_USERNAME_DEMO || process.env.CTSC_ADMIN_USERNAME || '')
+      : (process.env.CTSC_ADMIN_USERNAME || ''),
     password: process.env.STAFF_FR_PASSWORD || '',
   },
 
   ctsc_teamleader: {
-    email: process.env.CTSC_TEAMLEADER_USERNAME || '',
+    email: env.startsWith('demo')
+      ? (process.env.CTSC_TEAMLEADER_USERNAME_DEMO || process.env.CTSC_TEAMLEADER_USERNAME || '')
+      : (process.env.CTSC_TEAMLEADER_USERNAME || ''),
     password: process.env.STAFF_FR_PASSWORD || '',
   },
 
