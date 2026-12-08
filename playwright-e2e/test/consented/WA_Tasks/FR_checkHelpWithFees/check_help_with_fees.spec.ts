@@ -85,7 +85,7 @@ test.describe('Check Help With Fees task tests', () => {
 
   test(
     'Solicitor submits with Help With Fees, then CTSC Admin assigns the task and marks it as done',
-    { tag: ['@waTasks', '@preview'] },
+    { tag: ['@waTasks'] },
     async ({
       loginPage,
       manageCaseDashboardPage,
@@ -199,7 +199,7 @@ test.describe('Check Help With Fees task tests', () => {
         await taskUiChecks.assertNotUnassigned();
         await taskUiChecks.assertOnlyManagementActions(
           assignedToOtherActions.admin.visible,
-          assignedToOtherActions.admin.notChecked
+          { notChecked: assignedToOtherActions.admin.notChecked }
         );
         await manageCaseDashboardPage.signOut();
       });
@@ -216,7 +216,7 @@ test.describe('Check Help With Fees task tests', () => {
         await taskUiChecks.assertNotUnassigned();
         await taskUiChecks.assertOnlyManagementActions(
           assignedToOtherActions.teamLeader.visible,
-          assignedToOtherActions.teamLeader.notChecked
+          { notChecked: assignedToOtherActions.teamLeader.notChecked }
         );
         await manageCaseDashboardPage.signOut();
       });
