@@ -87,7 +87,7 @@ type EventPages = {
 };
 
 const TASK_NAME = checkResponseReceived.taskName;
-const TEST_DETAILS = { tag: ['@waTasks', '@preview'] };
+const TEST_DETAILS = { tag: ['@waTasks'] };
 const TEST_TIMEOUT = 6 * 60 * 1000;
 
 const createCheckResponseReceivedTask = async (): Promise<string> => {
