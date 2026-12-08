@@ -302,6 +302,7 @@ export class TaskUiChecks {
       return !url.pathname.includes('/trigger/');
     });
     await expect(this.tasksTab).toBeVisible();
+    await this.assertTaskNotVisible(taskName);
   }
 
   // Runs a task's Next steps event that has no input pages, only Submit.
