@@ -62,12 +62,19 @@ tasks.withType(Test).configureEach {
 }
 
 dependencies {
+    constraints {
+        testImplementation('com.google.guava:guava:33.7.2-jre') {
+            because 'Remediate Cyberfort security finding'
+        }
+    }
+
     testImplementation 'org.slf4j:slf4j-api:2.0.17'
     testImplementation 'com.github.hmcts:befta-fw:9.2.9'
     testImplementation 'org.springframework:spring-web:7.0.7'
 
     testImplementation platform('org.junit:junit-bom:5.14.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
     testImplementation 'com.fasterxml.jackson.core:jackson-databind:2.21.3'
     testImplementation 'commons-io:commons-io:2.21.0'
