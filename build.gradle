@@ -66,6 +66,9 @@ dependencies {
         testImplementation('com.google.guava:guava:33.7.2-jre') {
             because 'Remediate Cyberfort security finding'
         }
+        checkstyle('commons-beanutils:commons-beanutils:1.11.0') {
+            because 'Remediate Cyberfort security finding'
+        }
     }
 
     testImplementation 'org.slf4j:slf4j-api:2.0.17'
