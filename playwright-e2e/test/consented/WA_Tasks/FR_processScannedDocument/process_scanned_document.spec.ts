@@ -45,7 +45,7 @@ test.describe('Process scanned document task tests', () => {
   for (const { user, completionAction } of processScannedDocumentUserScenarios) {
     test(
       `${user.name} performs the ${completionAction} action`,
-      { tag: completionAction === ATTACH_SCANNED_DOCUMENT ? ['@waTasks', '@preview'] : ['@waTasks'] },
+      { tag: ['@waTasks'] },
       async ({
         loginPage,
         manageCaseDashboardPage,
