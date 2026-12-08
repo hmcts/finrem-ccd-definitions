@@ -39,7 +39,7 @@ const loginAndOpenCase = async (
   await manageCaseDashboardPage.navigateToCase(caseId);
 };
 
-test.describe('Process approve order task tests', () => {
+test.describe('Process approved order task tests', () => {
   test.describe.configure({ mode: 'parallel' });
 
   for (const { user, completionAction } of processApprovedOrderUserScenarios) {
