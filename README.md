@@ -305,8 +305,8 @@ in the -wa-nonprod.json version of the file and make any wa specific changes in 
 
 ### Work Allocation preview environment
 
-Work allocation in now enabled by default in Jenkinsfile_CNP with the ENABLE_WA flag set to true. To turn off WA, set the flag to false.
-With ENABLE_WA on, a preview environment will keep the normal Finrem preview stack and add WA-specific services:
+Work allocation in now enabled by default in Jenkinsfile_CNP with the ENABLE_WA flag set to true. To turn off WA, add a `disable-wa` GitHub label.
+With work allocation enabled, a preview environment will keep the normal Finrem preview stack and add WA-specific services:
 
 - WA pods: Camunda, task management API, workflow API, case event handler and task monitor.
 - Supporting services: `rd-caseworker-ref-api`, `ccd-message-publisher`, preview service bus topic/subscription and AM role assignment service.
