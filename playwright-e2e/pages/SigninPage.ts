@@ -40,10 +40,10 @@ export class SigninPage extends BaseJourneyPage {
     const user = config[role];
 
     await this.loginWaitForPath(
-        user.email,
-        user.password,
-        config.manageCaseBaseURL,
-        this.getLoginPaths()
+      user.email,
+      user.password,
+      config.manageCaseBaseURL,
+      this.getLoginPaths()
     );
   }
 
