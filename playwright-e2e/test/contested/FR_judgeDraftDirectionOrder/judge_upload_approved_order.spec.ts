@@ -10,7 +10,7 @@ import { judgeApprovedOrderTabData } from '../../../resources/tab_content/contes
 test.describe('Contested - Judge Upload Approved Order', () => {
   test(
     'Contested - FormA - Judge uploads approved order without hearing',
-    { tag: [] },
+    { tag: ['@nightly'] },
     async ({
       loginPage,
       manageCaseDashboardPage,

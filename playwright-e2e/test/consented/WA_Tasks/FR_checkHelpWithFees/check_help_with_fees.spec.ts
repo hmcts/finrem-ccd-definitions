@@ -85,7 +85,7 @@ test.describe('Check Help With Fees task tests', () => {
 
   test(
     'Solicitor submits with Help With Fees, then CTSC Admin assigns the task and marks it as done',
-    { tag: ['@waTasks'] },
+    { tag: ['@waTasks', '@nightly'] },
     async ({
       loginPage,
       manageCaseDashboardPage,
