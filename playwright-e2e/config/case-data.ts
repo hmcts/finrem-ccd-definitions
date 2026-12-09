@@ -141,6 +141,10 @@ export const ConsentedEvents: Record<string, CaseEvent> = {
     listItem: "Awaiting Payment Response",
     ccdCallback: "FR_awaitingPaymentResponseFromHWF"
   },
+  amendFinalOrder: {
+    listItem: "Amend Final Order",
+    ccdCallback: "FR_amendFinalOrder"
+  },
   // Common events
   createFlag: CommonEvents.createFlag,
   manageFlags: CommonEvents.manageFlags,

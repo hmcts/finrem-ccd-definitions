@@ -10,8 +10,9 @@ import {
   processApprovedOrder,
   processApprovedOrderUserScenarios
 } from './process_approved_order.scenario.ts';
-import {TaskCompletionEventName, TaskName} from '../../../../pages/WAtasks/TaskTypes.ts';
-import {ConsentedEventApi} from '../../../../data-utils/api/consented/ConsentedEventApi.ts';
+import { TaskCompletionEventName, TaskName } from '../../../../pages/WAtasks/TaskTypes.ts';
+import { ConsentedEventApi } from '../../../../data-utils/api/consented/ConsentedEventApi.ts';
+import { ConsentedEvents } from '../../../../config/case-data.ts';
 
 const TASK_NAME = processApprovedOrder.taskName;
 type LoginCredentials = {
@@ -50,6 +51,7 @@ test.describe('Process approved order task tests', () => {
         loginPage,
         manageCaseDashboardPage,
         amendFinalOrderPage,
+        caseDetailsPage,
         taskUiChecks
       }) => {
         const sessionPages = {
@@ -74,6 +76,7 @@ test.describe('Process approved order task tests', () => {
 
           await taskUiChecks.selectTaskNextStep(AMEND_FINAL_ORDER);
           await amendFinalOrderPage.completeAmendFinalOrderEvent();
+          await caseDetailsPage.checkHasBeenUpdated(ConsentedEvents.amendFinalOrder.listItem);
         };
 
         await test.step(`${user.name} can see and assign the task`, async () => {
