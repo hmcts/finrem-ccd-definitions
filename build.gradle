@@ -63,6 +63,9 @@ tasks.withType(Test).configureEach {
 
 dependencies {
     constraints {
+        testImplementation('org.apache.commons:commons-lang3:3.18.0') {
+            because 'Remediate Cyberfort security finding'
+        }
         testImplementation('com.google.guava:guava:33.7.2-jre') {
             because 'Remediate Cyberfort security finding'
         }
