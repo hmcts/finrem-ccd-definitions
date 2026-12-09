@@ -2,6 +2,8 @@ import { type Page, type Locator, expect } from '@playwright/test';
 import { BaseJourneyPage } from './BaseJourneyPage';
 import config from '../config/config.ts';
 
+type UserRole = 'caseWorker' | 'judge';
+
 export class SigninPage extends BaseJourneyPage {
 
   private readonly emailInputLocator: Locator;
@@ -27,25 +29,29 @@ export class SigninPage extends BaseJourneyPage {
   }
 
   async loginCaseworker(): Promise<void> {
-    this.loginAsRole('caseWorker');
+    await this.loginAsRole('caseWorker');
   }
 
   async loginJudge(): Promise<void> {
-    this.loginAsRole('judge');
+    await this.loginAsRole('judge');
   }
 
-  async loginAsRole(role: 'caseWorker' | 'judge'): Promise<void> {
+  async loginAsRole(role: UserRole): Promise<void> {
     const user = config[role];
 
     await this.loginWaitForPath(
-      user.email,
-      user.password,
-      config.manageCaseBaseURL,
-      [
-        config.loginPaths.cases,
-        config.loginPaths.worklist
-      ]
+        user.email,
+        user.password,
+        config.manageCaseBaseURL,
+        this.getLoginPaths()
     );
+  }
+
+  private getLoginPaths(): string[] {
+    return [
+      config.loginPaths.cases,
+      config.loginPaths.worklist
+    ];
   }
 
   /**
