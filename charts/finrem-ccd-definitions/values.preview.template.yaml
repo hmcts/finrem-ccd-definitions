@@ -80,7 +80,6 @@ finrem-cos:
       MANAGE_HEARING_ENABLED: true
       VACATE_HEARING_ENABLED: true
       FINREM_CITIZEN_UI_ENABLED: true
-      FINREM_WORK_ALLOCATION_ENABLED: false
       MANAGE_CASE_DOCS_DELETE_ENABLED: true
       ESTIMATED_ASSETS_CHECKLIST_V3_ENABLED: true
       PAPER_ESTIMATED_ASSETS_CHECKLIST_V3_ENABLED: true
@@ -205,7 +204,6 @@ ccd:
         ENABLE_ATTRIBUTE_BASED_ACCESS_CONTROL: true
         ENABLE_PSEUDO_ROLE_ASSIGNMENTS_GENERATION: true
         ENABLE_PSEUDO_ACCESS_PROFILES_GENERATION: true
-        DATA_STORE_DEFAULT_LOG_LEVEL: DEBUG
         UPLOAD_TIMESTAMP_FEATURED_CASE_TYPES: FinancialRemedyContested, FinancialRemedyMVP2
       ingressHost: ccd-data-store-api-${SERVICE_FQDN}
 
@@ -743,7 +741,7 @@ wa:
       releaseNameOverride: "{{ .Release.Name }}-termination-batch"
 
 servicebusPrimary:
-  enabled: true
+  enabled: ${ENABLE_WA}
   releaseNameOverride: ${SERVICE_NAME}
   resourceGroup: financial-remedy-aso-preview-rg
   sbNamespace: financial-remedy-servicebus-preview
@@ -756,7 +754,7 @@ servicebusPrimary:
         requiresSession: true
 
 ccd-message-publisher:
-  enabled: true
+  enabled: ${ENABLE_WA}
   servicebusPrimary:
     enabled: false
   java:
