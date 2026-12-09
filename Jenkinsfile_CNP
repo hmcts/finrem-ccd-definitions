@@ -193,6 +193,9 @@ def setPreviewEnvVars() {
   env.ENABLE_WA = true
   env.ENABLE_GS = false
 
+  if (githubApi.checkForLabel(env.BRANCH_NAME, 'disable-wa')) {
+    env.ENABLE_WA = false
+  }
   if (githubApi.checkForLabel(env.BRANCH_NAME, 'pr-values:gs')) {
     env.ENABLE_GS = true
   }
