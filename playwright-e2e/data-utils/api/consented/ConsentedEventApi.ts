@@ -169,8 +169,7 @@ export class ConsentedEventApi {
         value: envTestData.DOCUMENT_BINARY_URL
       },
       { action: 'insert', key: 'pensionCollection[0].value.uploadedDocument.document_filename', value: 'form-p1.pdf' },
-      { action: 'insert', key: 'orderDirectionDate', value: DateHelper.getCurrentDate() },
-
+      { action: 'insert', key: 'orderDirectionDate', value: DateHelper.getCurrentDate() }
     ];
 
     await ccdApi.updateCaseInCcd(
