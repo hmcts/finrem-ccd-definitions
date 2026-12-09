@@ -4,7 +4,7 @@ import { ConsentedEvents, CaseType, PayloadPath } from '../../../config/case-dat
 import { DateHelper } from '../../DateHelper';
 import { envTestData } from '../../test_data/EnvTestDataConfig';
 import { DocumentClient } from '../DocumentClient';
-import type {ReplacementAction} from "../../../types/replacement-action.ts";
+import type {ReplacementAction} from '../../../types/replacement-action.ts';
 
 export class ConsentedEventApi {
 
@@ -168,19 +168,21 @@ export class ConsentedEventApi {
         key: 'pensionCollection[0].value.uploadedDocument.document_binary_url',
         value: envTestData.DOCUMENT_BINARY_URL
       },
-      { action: 'insert', key: 'pensionCollection[0].value.uploadedDocument.document_filename', value: 'form-p1.pdf' }
+      { action: 'insert', key: 'pensionCollection[0].value.uploadedDocument.document_filename', value: 'form-p1.pdf' },
+      { action: 'insert', key: 'orderDirectionDate', value: DateHelper.getCurrentDate() },
+
     ];
 
     await ccdApi.updateCaseInCcd(
-        config.ctsc_admin.email,
-        config.ctsc_admin.password,
-        caseId,
-        CaseType.Consented,
-        ConsentedEvents.uploadApprovedOrder.ccdCallback,
-        PayloadPath.Consented.uploadApprovedOrder,
-        pensionDocumentReplacements,
-        undefined,
-        true
+      config.ctsc_admin.email,
+      config.ctsc_admin.password,
+      caseId,
+      CaseType.Consented,
+      ConsentedEvents.uploadApprovedOrder.ccdCallback,
+      PayloadPath.Consented.uploadApprovedOrder,
+      pensionDocumentReplacements,
+      undefined,
+      true
     );
   }
 }
