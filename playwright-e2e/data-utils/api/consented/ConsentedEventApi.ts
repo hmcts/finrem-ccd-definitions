@@ -4,6 +4,7 @@ import { ConsentedEvents, CaseType, PayloadPath } from '../../../config/case-dat
 import { DateHelper } from '../../DateHelper';
 import { envTestData } from '../../test_data/EnvTestDataConfig';
 import { DocumentClient } from '../DocumentClient';
+import type {ReplacementAction} from '../../../types/replacement-action.ts';
 
 export class ConsentedEventApi {
 
@@ -151,5 +152,36 @@ export class ConsentedEventApi {
         payload: PayloadPath.Consented.assignToJudgeFromRespondToOrder
       }
     ]);
+  }
+
+  static async caseworkerUploadApprovedOrder(caseId: string) {
+    const pensionDocumentReplacements: ReplacementAction[] = [
+      { action: 'replace', key: 'natureOfApplication2[1]', value: 'Pension Sharing Order' },
+      { action: 'insert', key: 'pensionCollection[0].value.typeOfDocument', value: 'Form P1' },
+      {
+        action: 'insert',
+        key: 'pensionCollection[0].value.uploadedDocument.document_url',
+        value: envTestData.DOCUMENT_URL
+      },
+      {
+        action: 'insert',
+        key: 'pensionCollection[0].value.uploadedDocument.document_binary_url',
+        value: envTestData.DOCUMENT_BINARY_URL
+      },
+      { action: 'insert', key: 'pensionCollection[0].value.uploadedDocument.document_filename', value: 'form-p1.pdf' },
+      { action: 'insert', key: 'orderDirectionDate', value: DateHelper.getCurrentDate() }
+    ];
+
+    await ccdApi.updateCaseInCcd(
+      config.ctsc_admin.email,
+      config.ctsc_admin.password,
+      caseId,
+      CaseType.Consented,
+      ConsentedEvents.uploadApprovedOrder.ccdCallback,
+      PayloadPath.Consented.uploadApprovedOrder,
+      pensionDocumentReplacements,
+      undefined,
+      true
+    );
   }
 }
