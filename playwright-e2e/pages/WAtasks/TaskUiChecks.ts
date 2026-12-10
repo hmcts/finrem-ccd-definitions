@@ -280,10 +280,10 @@ export class TaskUiChecks {
     await this.waitForTaskVisibility(taskName, true);
     await this.assignTaskToMe();
     if (action === 'Mark as done') {
-      await this.markTaskAsDone();
+      await this.markTaskAsDone(taskName);
     }
     else if (action === 'Cancel task') {
-      await this.cancelTask();
+      await this.cancelTask(taskName);
     }
     await this.assertTaskNotVisible(taskName);
   }
@@ -291,15 +291,21 @@ export class TaskUiChecks {
   async submitTask(taskName: TaskName, completionEventName: TaskCompletionEventName): Promise<void> {
     // TODO: add check for more pages
     await this.waitForTaskVisibility(taskName, true);
-    await this.assignTaskToMe();
-    await this.submitEventFromTask(completionEventName);
+    await this.assignTaskToMe(taskName);
+    await this.selectTaskNextStep(completionEventName);
+    await this.selectButton('Continue');
+    await this.selectButton('Submit');
+    await this.page.waitForURL((url) => {
+      return !url.pathname.includes('/trigger/');
+    });
+    await expect(this.tasksTab).toBeVisible();
     await this.assertTaskNotVisible(taskName);
   }
 
   // Runs a task's Next steps event that has no input pages, only Submit.
   // Waits for Manage Case to leave the event page (/trigger/) and show the
   // case tabs again, so a following reload doesn't reopen the event.
-  async submitEventFromTask(eventName: string): Promise<void> {
+  async submitEventFromTask(taskName: TaskName, eventName: string): Promise<void> {
     await this.selectTaskNextStep(eventName);
     await this.selectButton('Submit');
     await this.page.waitForURL((url) => {
