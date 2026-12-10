@@ -1,6 +1,9 @@
 import { ccdApi } from '../../../fixtures/fixtures';
 import config from '../../../config/config';
 import { ConsentedEvents, CaseType, PayloadPath } from '../../../config/case-data';
+import { DateHelper } from '../../DateHelper';
+import { envTestData } from '../../test_data/EnvTestDataConfig';
+import { DocumentClient } from '../DocumentClient';
 
 export class ConsentedEventApi {
 
@@ -28,6 +31,28 @@ export class ConsentedEventApi {
       CaseType.Consented,
       ConsentedEvents.applicationPaymentSubmission.ccdCallback,
       PayloadPath.Consented.applicationPaymentSubmission
+    );
+  }
+
+  // Submits the case paying by fee account (PBA) instead of Help With Fees.
+  static async solicitorSubmitCaseWithFeeAccount(caseId: string) {
+    await ccdApi.updateCaseInCcd(
+      config.applicant_solicitor.email,
+      config.applicant_solicitor.password,
+      caseId,
+      CaseType.Consented,
+      ConsentedEvents.applicationPaymentSubmission.ccdCallback,
+      PayloadPath.Consented.applicationPaymentSubmission,
+      [
+        { action: 'insert', key: 'helpWithFeesQuestion', value: 'No' },
+        { action: 'delete', key: 'HWFNumber' },
+        { action: 'insert', key: 'PBANumber', value: envTestData.PBA_NUMBER },
+        { action: 'insert', key: 'PBAreference', value: 'Reference' },
+        { action: 'insert', key: 'amountToPay', value: '6200' },
+        { action: 'insert', key: 'orderSummary.PaymentTotal', value: '6200' },
+        { action: 'insert', key: 'orderSummary.Fees[0].value.FeeAmount', value: '6200' },
+        { action: 'insert', key: 'orderSummary.Fees[0].value.FeeVersion', value: '6' }
+      ]
     );
   }
 
@@ -64,10 +89,67 @@ export class ConsentedEventApi {
     ]);
   }
 
+  static async caseWorkerAwaitingInformation(caseId: string) {
+    await this.updateCaseWorkerSteps(caseId, [
+      { event: ConsentedEvents.awaitingInformation.ccdCallback }
+    ]);
+  }
+
+  static async solicitorUploadDocument(caseId: string): Promise<string> {
+    const response = await ccdApi.updateCaseInCcd(
+      config.applicant_solicitor.email,
+      config.applicant_solicitor.password,
+      caseId,
+      CaseType.Consented,
+      ConsentedEvents.solicitorUploadDocument.ccdCallback,
+      PayloadPath.Consented.solicitorUploadDocument,
+      [
+        {
+          action: 'insert',
+          key: 'solUploadDocuments[0].value.DocumentDateAdded',
+          value: DateHelper.getCurrentDate()
+        }
+      ],
+      undefined,
+      true
+    );
+    return response.state;
+  }
+
   static async caseworkerCreateFlag(caseId: string) {
     await this.caseWorkerIssueApplication(caseId);
     await this.updateCaseWorkerSteps(caseId, [
       { event: ConsentedEvents.createFlag.ccdCallback , payload: PayloadPath.Consented.createFlag }
+    ]);
+  }
+
+  /**
+   * Takes a refused case (Consent Order Not Approved) back to the judge:
+   * the solicitor's Respond To Order, then Assign To Judge, which creates the
+   * Review Application task again (the re-review).
+   * Expects the case in awaitingResponse: the refusal callback moves it there
+   * directly, so Send Order (orderMade only) is not part of this flow.
+   * The amended consent order is a new upload, so it belongs to this case only.
+   */
+  static async returnRefusedOrderToJudge(caseId: string): Promise<void> {
+    const { email, password } = config.applicant_solicitor;
+    const amendedConsentOrder = await new DocumentClient(email, password)
+      .uploadCaseDocument(CaseType.Consented, 'amended-consent-order.pdf');
+    await ccdApi.updateCaseInCcd(
+      email,
+      password,
+      caseId,
+      CaseType.Consented,
+      ConsentedEvents.respondToOrder.ccdCallback,
+      PayloadPath.Consented.respondToOrder,
+      [],
+      amendedConsentOrder
+    );
+    await this.updateCaseWorkerSteps(caseId, [
+      {
+        event: ConsentedEvents.assignToJudgeFromRespondToOrder.ccdCallback,
+        payload: PayloadPath.Consented.assignToJudgeFromRespondToOrder
+      }
     ]);
   }
 }

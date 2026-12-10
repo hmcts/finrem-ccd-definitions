@@ -43,6 +43,7 @@ def nonProdFinremSecrets = [
         secret('password-caseworker', 'PASSWORD_CASEWORKER'),
         secret('fr-judge-username','USERNAME_JUDGE'),
         secret('fr-judge-password', 'PASSWORD_JUDGE'),
+        secret('fr-judge-id', 'PLAYWRIGHT_JUDGE_ID'),
         secret('idam-client-secret', 'IDAM_CLIENT_SECRET'),
         secret('ccd-submission-s2s-auth-secret', 'CCD_SUBMIT_S2S_SECRET'),
         secret('finrem-doc-s2s-auth-secret', 'FINREM_DOC_GEN_SERVICE_S2S_KEY'),
@@ -126,6 +127,9 @@ def secrets = [
                 secret('role-assignment-service-IDAM-CLIENT-SECRET', 'ROLE_ASSIGNMENT_IDAM_CLIENT_SECRET'),
                 secret('role-assignment-service-IDAM-ADMIN-SECRET', 'ROLE_ASSIGNMENT_IDAM_ADMIN_PASSWORD'),
                 secret('role-assignment-service-LD-SDK-KEY', 'LD_SDK_AM_KEY')
+        ],
+        'camunda-${env}' : [
+                secret('s2s-secret-camunda-bpm', 'S2S_SECRET_CAMUNDA_BPM')
         ],
         'wa-${env}'      : [
                 secret('wa-system-username', 'WA_SYSTEM_USERNAME'),
@@ -251,7 +255,7 @@ def setPlaywrightIdamEnv() {
 }
 
 // Configure branches to sync with master branch
-def branchesToSync = ['demo', 'perftest']
+def branchesToSync = ['ithc']
 properties([
     copyArtifactPermission('*'),
 ])
@@ -428,7 +432,6 @@ withPipeline("nodejs", product, component) {
     env.PLAYWRIGHT_OUTPUT_DIR = 'test-results-smoke-preview'
     env.PLAYWRIGHT_HTML_REPORT_DIR = 'playwright-report-smoke-preview'
     sh 'yarn playwright install'
-    sh 'AZURE_CONFIG_DIR=/opt/jenkins/.azure-nonprod ./create_idam_id_scripts/run_jobs.sh'
 }
 
 before('smoketest:aat') {
@@ -436,11 +439,10 @@ before('smoketest:aat') {
   env.PLAYWRIGHT_OUTPUT_DIR = 'test-results-smoke-aat'
   env.PLAYWRIGHT_HTML_REPORT_DIR = 'playwright-report-smoke-aat'
   sh 'yarn playwright install'
-  sh 'AZURE_CONFIG_DIR=/opt/jenkins/.azure-nonprod ./create_idam_id_scripts/run_jobs.sh'
 }
 
   before('functionalTest:preview') {
-    // Use the test accounts provisioned by create_idam_id_scripts/run_jobs.sh.
+    // Use the test accounts provisioned by create_idam_id_scripts/run_jobs.sh (run by the nightly build only).
     def staffUsers = readJSON file: 'create_idam_id_scripts/caseworker_request.json'
     def admin = staffUsers.find { it.payload.user.email == 'fr_ctscadmin11@justice.gov.uk' }
     def teamLeader = staffUsers.find { it.payload.user.email == 'fr_ctscteamleader11@justice.gov.uk' }
@@ -448,6 +450,12 @@ before('smoketest:aat') {
     env.CTSC_ADMIN_USERNAME = admin.payload.user.email
     env.CTSC_TEAMLEADER_USERNAME = teamLeader.payload.user.email
     env.STAFF_FR_PASSWORD = admin.password
+    // WA judges from create_idam_id_scripts/judiciary_request.json; the nightly run of run_jobs.sh sets their password.
+    env.WA_JUDGE_AMANDA_LOVE_USERNAME = 'HHJ.Amanda.Love@ejudiciary.net'
+    env.WA_JUDGE_LOPEZ_USERNAME = 'MrJustice.Lopez@ejudiciary.net'
+    env.WA_JUDGE_KAREN_HOWARD_USERNAME = 'DJ.Karen.Howard@ejudiciary.net'
+    env.WA_JUDGE_BETTY_MATTHEWS_USERNAME = 'HHJ.Betty.Matthews@ejudiciary.net'
+    env.WA_JUDGE_PASSWORD = 'Hmcts1234'
     env.PLAYWRIGHT_HTML_OUTPUT_DIR = 'functional-output'
     sh 'yarn playwright install'
   }

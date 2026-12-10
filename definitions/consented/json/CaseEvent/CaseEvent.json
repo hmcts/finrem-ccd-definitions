@@ -604,7 +604,8 @@
     "RetriesTimeoutURLSubmittedEvent": "0",
     "SecurityClassification": "Public",
     "ShowSummary": "Y",
-    "ShowEventNotes": "Y"
+    "ShowEventNotes": "Y",
+    "Publish": "${CCD_DEF_PUBLISH}"
   },
   {
     "LiveFrom": "01/01/2017",
@@ -841,7 +842,7 @@
     "Description": "Issue Application",
     "DisplayOrder": 42,
     "PreConditionState(s)": "awaitingInfo",
-    "PostConditionState": "applicationIssued",
+    "PostConditionState": "referredToJudge",
     "SecurityClassification": "Public",
     "ShowSummary": "N",
     "ShowEventNotes": "Y"
@@ -966,7 +967,7 @@
     "Description": "Issue Application",
     "DisplayOrder": 51,
     "PreConditionState(s)": "infoReceived",
-    "PostConditionState": "applicationIssued",
+    "PostConditionState": "referredToJudge",
     "SecurityClassification": "Public",
     "ShowSummary": "N",
     "ShowEventNotes": "Y"

@@ -88,8 +88,15 @@ import {RemoveCaseDocumentPage} from '../pages/events/remove-case-document/Remov
 import { StopRepresentingClientPage } from '../pages/events/stop-representing-client/StopRepresentingClientPage.ts';
 import { CloseCasePage } from '../pages/events/close-case/CloseCasePage.ts';
 import { TaskUiChecks } from '../pages/WAtasks/TaskUiChecks.ts';
+import { CreateGeneralLetterPage } from '../pages/events/create-general-letter/CreateGeneralLetterPage.ts';
+import { ListForHearingPage } from '../pages/events/list-for-hearing/ListForHearingPage.ts';
+import { CaseHistoryPage } from '../pages/CaseHistoryPage.ts';
+import { JudgeSession } from '../pages/WAtasks/JudgeSession.ts';
+import { GlobalSearchPage } from '../pages/GlobalSearchPage.ts';
+import { ReviewApplicationTask } from '../pages/WAtasks/ReviewApplicationTask.ts';
 import { AttachScannedDocumentsPage } from '../pages/events/attach-scanned-doc/AttachScannedDocumentsPage.ts';
 import { HwfFeeAccountDebitedPage } from '../pages/events/hwf-fee-account-debited/HwfFeeAccountDebitedPage.ts';
+import {ApplicationNotApprovedPage} from '../pages/events/application-not-approved/ApplicationNotApproved.ts';
 
 const commonActionsHelper = new CommonActionsHelper();
 const solicitorDetailsHelper = new SolicitorDetailsHelper();
@@ -171,8 +178,15 @@ type CreateFixtures = {
   stopRepresentingClientPage: StopRepresentingClientPage;
   removeCaseDocumentPage: RemoveCaseDocumentPage;
   closeCasePage: CloseCasePage;
+  createGeneralLetterPage: CreateGeneralLetterPage;
+  listForHearingPage: ListForHearingPage;
+  caseHistoryPage: CaseHistoryPage;
   taskUiChecks: TaskUiChecks;
+  judgeSession: JudgeSession;
+  globalSearchPage: GlobalSearchPage;
+  reviewApplicationTask: ReviewApplicationTask;
   attachScannedDocumentsPage: AttachScannedDocumentsPage;
+  applicationNotApprovedPage: ApplicationNotApprovedPage;
 };
 
 export const test = base.extend<CreateFixtures>({
@@ -404,10 +418,43 @@ export const test = base.extend<CreateFixtures>({
   closeCasePage: async ({ page }, use) => {    
     await use(new CloseCasePage(page, commonActionsHelper));
   },
+  createGeneralLetterPage: async ({ page }, use) => {
+    await use(new CreateGeneralLetterPage(page));
+  },
+  listForHearingPage: async ({ page }, use) => {
+    await use(new ListForHearingPage(page, commonActionsHelper));
+  },
+  caseHistoryPage: async ({ page }, use) => {
+    await use(new CaseHistoryPage(page));
+  },
   taskUiChecks: async ({ page }, use) => {
     await use(new TaskUiChecks(page));
   },
+  judgeSession: async ({ page, loginPage, manageCaseDashboardPage }, use) => {
+    await use(new JudgeSession(page, loginPage, manageCaseDashboardPage));
+  },
+  globalSearchPage: async ({ page }, use) => {
+    await use(new GlobalSearchPage(page));
+  },
+  reviewApplicationTask: async ({
+    page,
+    taskUiChecks,
+    caseDetailsPage,
+    approveApplicationPage,
+    consentOrderNotApprovedPage
+  }, use) => {
+    await use(new ReviewApplicationTask(
+      page,
+      taskUiChecks,
+      caseDetailsPage,
+      approveApplicationPage,
+      consentOrderNotApprovedPage
+    ));
+  },
   attachScannedDocumentsPage: async ({ page }, use) => {
     await use(new AttachScannedDocumentsPage(page));
+  },
+  applicationNotApprovedPage: async ({ page }, use): Promise<void> => {
+    await use(new ApplicationNotApprovedPage(page));
   }
 });

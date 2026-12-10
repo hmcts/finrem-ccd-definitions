@@ -140,7 +140,7 @@
   "devDependencies": {
     "@hmcts/eslint-config": "^1.4.0",
     "@hmcts/playwright-common": "^1.0.25",
-    "@playwright/test": "1.60.0",
+    "@playwright/test": "1.65.1",
     "@shinnn/eslint-config": "^7.0.0",
     "@types/fs-extra": "^11.0.4",
     "@types/lodash": "^4.17.21",
@@ -149,7 +149,7 @@
     "@typescript-eslint/eslint-plugin": "^8.48.0",
     "@typescript-eslint/parser": "^8.48.0",
     "chai": "^6.0.0",
-    "eslint": "^9.15.0",
+    "eslint": "^10.16.0",
     "eslint-plugin-mocha": "^11.2.0",
     "eslint-plugin-playwright": "^2.3.0",
     "eslint-plugin-unicorn": "^62.0.0",
@@ -164,11 +164,10 @@
     "webdriverio": "^9.0.7"
   },
   "resolutions": {
-    "@eslint/plugin-kit": "^0.6.0",
+    "@eslint/plugin-kit": "^0.7.0",
     "on-headers": "^1.1.0",
     "puppeteer-core": "^24.0.0",
     "ws": "^8.18.0",
-    "brace-expansion": "1.1.16",
     "uuid": "^11.0.0",
     "form-data": "^4.0.6",
     "body-parser": "^2.4.0",
