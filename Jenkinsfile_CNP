@@ -190,7 +190,6 @@ def getWaTaskConfigPrNumber() {
 
 def setPreviewEnvVars() {
   def githubApi = new GithubAPI(this)
-  env.ENABLE_WA = true
   env.ENABLE_GS = false
 
   if (githubApi.checkForLabel(env.BRANCH_NAME, 'disable-wa')) {
@@ -206,10 +205,6 @@ def getPreviewDefinitionExclusions() {
 
   if (!env.ENABLE_GS?.toBoolean()) {
     exclusions << '*-gs-nonprod.json'
-  }
-
-  if (!env.ENABLE_WA?.toBoolean()) {
-    exclusions << '*-wa-nonprod.json'
   }
 
   return exclusions.join(',')
@@ -268,6 +263,8 @@ def branchesToSync = ['ithc']
 properties([
     copyArtifactPermission('*'),
 ])
+
+env.ENABLE_WA = true
 withPipeline("nodejs", product, component) {
   env.FUNCTIONAL_TESTS_WORKERS = 1
 
@@ -321,16 +318,13 @@ withPipeline("nodejs", product, component) {
       env.EXCLUDE = getPreviewDefinitionExclusions()
       stageWithAgent('Generate Financial Remedy Consented Case config', product) {
         yarnBuilder.yarn("generate-excel-preview-consented")
-        yarnBuilder.yarn("generate-excel-preview-wa-consented")
         if (env.ENABLE_GS?.toBoolean()) {
           yarnBuilder.yarn("generate-excel-preview-gs-consented")
         }
       }
       stageWithAgent('Generate Financial Remedy Contested Case config', product) {
         yarnBuilder.yarn("generate-excel-preview-contested")
-        if (env.ENABLE_WA?.toBoolean()) {
-            yarnBuilder.yarn("copy-preview-xlxs-to-resources-wa")
-        } else if (env.ENABLE_GS?.toBoolean()) {
+        if (env.ENABLE_GS?.toBoolean()) {
             yarnBuilder.yarn("copy-preview-xlxs-to-resources-gs")
         } else {
             yarnBuilder.yarn("copy-preview-xlxs-to-resources")
