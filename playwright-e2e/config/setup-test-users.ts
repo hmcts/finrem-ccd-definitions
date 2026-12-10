@@ -68,9 +68,9 @@ function configureIdamUrls(): string {
   return env;
 }
 
-type SolicitorParty = 'applicant' | 'respondent';
+type SolicitorParty = 'applicant' | 'respondent' | 'judge' | 'waJudge';
 
-function getSolicitorName(
+function getPartyName(
   party: SolicitorParty,
 ): { forename: string; surname: string } {
   const isDemo = getIdamEnvironment() === 'demo';
@@ -81,9 +81,19 @@ function getSolicitorName(
       : { forename: 'APP', surname: 'APP' };
   }
 
-  return isDemo
-    ? { forename: 'Junior', surname: 'Dude' }
-    : { forename: 'RESPONDENT', surname: 'RESPONDENT' };
+  if (party === 'respondent') {
+    return isDemo
+      ? { forename: 'Junior', surname: 'Dude' }
+      : { forename: 'RESPONDENT', surname: 'RESPONDENT' };
+  }
+
+  if (party === 'judge') {
+    return isDemo
+      ? { forename: 'peter', surname: 'fr' }
+      : { forename: 'Peter', surname: 'Chapman' };
+  }
+
+  return { forename: 'Mario', surname: 'Lopez' };
 }
 
 function getApplicantSolicitorId(): string {
@@ -104,28 +114,40 @@ function getJudgeId(): string {
     : requireEnv('PLAYWRIGHT_JUDGE_ID');
 }
 
+function getWaJudgeId(): string {
+  return getIdamEnvironment() === 'demo'
+    ? requireEnv('WA_JUDGE_ID_DEMO')
+    : requireEnv('WA_JUDGE_ID');
+}
+
 function getUsers() {
   return [
     {
       id: getApplicantSolicitorId(),
       email: config.applicant_solicitor.email,
       password: config.applicant_solicitor.password,
-      ...getSolicitorName('applicant'),
+      ...getPartyName('applicant'),
       roleNames: SOLICITOR_ROLES,
     },
     {
       id: getRespondentSolicitorId(),
       email: config.respondent_solicitor.email,
       password: config.respondent_solicitor.password,
-      ...getSolicitorName('respondent'),
+      ...getPartyName('respondent'),
       roleNames: SOLICITOR_ROLES,
     },
     {
       id: getJudgeId(),
-      email: 'MrJustice.Lopez@ejudiciary.net',
+      email: config.judge.email,
       password: config.judge.password,
-      forename: 'Mario',
-      surname: 'Lopez',
+      ...getPartyName('judge'),
+      roleNames: JUDGE_ROLES,
+    },
+    {
+      id: getWaJudgeId(),
+      email: config.waJudges.lopez.email,
+      password: config.waJudges.lopez.password,
+      ...getPartyName('waJudge'),
       roleNames: JUDGE_ROLES,
     },
   ];
