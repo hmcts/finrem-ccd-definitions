@@ -167,13 +167,12 @@ export class ConsentedEventApi {
 
   /**
    * Takes a refused case (Consent Order Not Approved) back to the judge:
-   * Send Order, the solicitor's Respond To Order, then Assign To Judge, which
-   * creates the Review Application task again (the re-review).
+   * the solicitor's Respond To Order, then Assign To Judge, which creates the
+   * Review Application task again (the re-review).
+   * Expects the case in awaitingResponse: the refusal callback moves it there
+   * directly, so Send Order (orderMade only) is not part of this flow.
    */
   static async returnRefusedOrderToJudge(caseId: string): Promise<void> {
-    await this.updateCaseWorkerSteps(caseId, [
-      { event: ConsentedEvents.sendRefusedOrder.ccdCallback }
-    ]);
     await this.solicitorRespondToOrder(caseId);
     await this.updateCaseWorkerSteps(caseId, [
       {

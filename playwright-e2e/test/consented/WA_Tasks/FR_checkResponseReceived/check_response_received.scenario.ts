@@ -1,5 +1,6 @@
 import { CommonEvents, ConsentedEvents, type CaseEvent } from '../../../../config/case-data.ts';
 import { DateHelper } from '../../../../data-utils/DateHelper.ts';
+import { envTestData } from '../../../../data-utils/test_data/EnvTestDataConfig.ts';
 import type { ConsentedHearingDetails } from '../../../../pages/events/list-for-hearing/ListForHearingPage.ts';
 import type { HistoryEvent } from '../../../../pages/CaseHistoryPage.ts';
 import {
@@ -9,8 +10,10 @@ import {
 import { defineTaskScenario } from '../../../../pages/WAtasks/TaskScenario.ts';
 
 export interface CompletionEventScenario {
+  readonly testId: string;
   readonly event: CaseEvent;
   readonly expectedState: string;
+  readonly checksTaskCreation?: boolean;
 }
 
 export const checkResponseReceived = defineTaskScenario({
@@ -38,18 +41,24 @@ export const CONSENTED_CASE_TYPE = 'Financial Remedy Consented';
 
 export const TASK_CREATING_EVENT: HistoryEvent = {
   event: ConsentedEvents.solicitorUploadDocument.listItem,
-  author: 'App APP',
+  author: envTestData.APP_SOL_NAME,
   endState: INFORMATION_RECEIVED_STATE
 };
 
 export const completionEvents: readonly CompletionEventScenario[] = [
-  { event: ConsentedEvents.issueApplicationFromInfoReceived, expectedState: 'Application Issued' },
-  { event: ConsentedEvents.awaitingInformation, expectedState: 'Awaiting Information' },
-  { event: CommonEvents.createGeneralEmail, expectedState: INFORMATION_RECEIVED_STATE },
-  { event: ConsentedEvents.createGeneralLetter, expectedState: INFORMATION_RECEIVED_STATE },
-  { event: ConsentedEvents.generalOrderFromInfoReceived, expectedState: 'Consent Order Not Approved' },
-  { event: ConsentedEvents.listForHearing, expectedState: 'Ready For Hearing' },
-  { event: CommonEvents.closeCase, expectedState: 'Close' }
+  // Issue Application ends in referredToJudge (DFR-5643), shown as Awaiting Judicial Response.
+  {
+    testId: 'CRR-01',
+    event: ConsentedEvents.issueApplicationFromInfoReceived,
+    expectedState: 'Awaiting Judicial Response',
+    checksTaskCreation: true
+  },
+  { testId: 'CRR-02', event: ConsentedEvents.awaitingInformation, expectedState: 'Awaiting Information' },
+  { testId: 'CRR-03', event: CommonEvents.createGeneralEmail, expectedState: INFORMATION_RECEIVED_STATE },
+  { testId: 'CRR-04', event: ConsentedEvents.createGeneralLetter, expectedState: INFORMATION_RECEIVED_STATE },
+  { testId: 'CRR-05', event: ConsentedEvents.generalOrderFromInfoReceived, expectedState: 'Consent Order Not Approved' },
+  { testId: 'CRR-06', event: ConsentedEvents.listForHearing, expectedState: 'Ready For Hearing' },
+  { testId: 'CRR-07', event: CommonEvents.closeCase, expectedState: 'Close' }
 ];
 
 export const NEXT_STEPS = completionEvents.map(({ event }) => {

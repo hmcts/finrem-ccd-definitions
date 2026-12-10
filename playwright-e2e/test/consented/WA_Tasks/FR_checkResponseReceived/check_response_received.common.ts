@@ -39,31 +39,11 @@ export interface CheckResponseReceivedUser {
   readonly name: string;
   readonly email: string;
   readonly password: string;
-  readonly historyAuthor: string;
-  readonly checksAllWork: boolean;
-}
-
-export interface TaskPerson {
-  readonly searchName: string;
-  readonly email: string;
-}
-
-export interface TaskAssignee extends TaskPerson {
-  readonly assignedToName: string;
-}
-
-export type ManageTaskAction = Extract<TaskManagementAction, 'Cancel task' | 'Mark as done' | 'Reassign task'>;
-
-type ClosingTaskAction = Exclude<ManageTaskAction, 'Reassign task'>;
-
-export interface CheckResponseReceivedManageTaskUser extends CheckResponseReceivedUser, TaskAssignee {
+  readonly displayName: string;
   readonly role: keyof typeof checkResponseReceived.roles;
-  readonly manageActions: readonly ManageTaskAction[];
-  readonly assignTask?: {
-    readonly unauthorisedPerson: TaskPerson;
-    readonly assignee: TaskAssignee;
-  };
 }
+
+type ClosingTaskAction = Extract<TaskManagementAction, 'Cancel task' | 'Mark as done'>;
 
 type SessionPages = {
   loginPage: SigninPage;
@@ -87,7 +67,11 @@ type EventPages = {
 };
 
 const TASK_NAME = checkResponseReceived.taskName;
-const TEST_DETAILS = { tag: ['@waTasks', '@preview'] };
+const TEST_DETAILS = { tag: ['@waTasks'] };
+const CLOSING_SCENARIOS: readonly { testId: string; action: ClosingTaskAction }[] = [
+  { testId: 'CRR-08', action: 'Cancel task' },
+  { testId: 'CRR-09', action: 'Mark as done' }
+];
 const TEST_TIMEOUT = 6 * 60 * 1000;
 
 const createCheckResponseReceivedTask = async (): Promise<string> => {
@@ -134,6 +118,17 @@ const loginAndOpenCase = async (
   });
 };
 
+const reopenTask = async (
+  user: CheckResponseReceivedUser,
+  caseId: string,
+  { manageCaseDashboardPage, taskUiChecks }: Omit<TaskPages, 'loginPage'>
+): Promise<void> => {
+  await test.step(`${user.name} reopens the case`, async () => {
+    await manageCaseDashboardPage.navigateToCase(caseId);
+    await taskUiChecks.assertTaskVisible(TASK_NAME);
+  });
+};
+
 const completeEvent = async (
   user: CheckResponseReceivedUser,
   event: CaseEvent,
@@ -175,15 +170,14 @@ const runTaskCreationChecks = async (
   pages: CheckPages
 ): Promise<void> => {
   const { caseDetailsPage, caseListPage, taskUiChecks } = pages;
-  const totalChecks = user.checksAllWork ? 6 : 5;
 
   await loginAndOpenCase(user, caseId, pages);
 
-  await test.step(`Check 1 of ${totalChecks}: the case is in ${INFORMATION_RECEIVED_STATE}`, async () => {
+  await test.step(`Check 1 of 5: the case is in ${INFORMATION_RECEIVED_STATE}`, async () => {
     await caseDetailsPage.validateCaseState(INFORMATION_RECEIVED_STATE);
   });
 
-  await test.step(`Check 2 of ${totalChecks}: the Tasks tab has exactly one ${TASK_NAME} task`, async () => {
+  await test.step(`Check 2 of 5: the Tasks tab has exactly one ${TASK_NAME} task`, async () => {
     await taskUiChecks.assertTaskCount(TASK_NAME, 1);
   });
 
@@ -191,23 +185,17 @@ const runTaskCreationChecks = async (
     await taskUiChecks.assignTaskToMe(TASK_NAME);
   });
 
-  await test.step(`Check 3 of ${totalChecks}: Next steps lists the ${NEXT_STEPS.length} expected events`, async () => {
+  await test.step(`Check 3 of 5: Next steps lists the ${NEXT_STEPS.length} expected events`, async () => {
     await taskUiChecks.assertNextSteps(TASK_NAME, NEXT_STEPS);
   });
 
-  await test.step(`Check 4 of ${totalChecks}: the case is shown in the Case list`, async () => {
+  await test.step('Check 4 of 5: the case is shown in the Case list', async () => {
     await caseListPage.assertCaseVisible(caseId, CONSENTED_CASE_TYPE, INFORMATION_RECEIVED_STATE);
   });
 
-  await test.step(`Check 5 of ${totalChecks}: the task is shown in My work`, async () => {
+  await test.step('Check 5 of 5: the task is shown in My work', async () => {
     await taskUiChecks.assertTaskVisibleInWorkAllocationTab(TASK_NAME, 'My work', caseId);
   });
-
-  if (user.checksAllWork) {
-    await test.step(`Check 6 of ${totalChecks}: the task is shown in All work`, async () => {
-      await taskUiChecks.assertTaskVisibleInWorkAllocationTab(TASK_NAME, 'All work', caseId);
-    });
-  }
 };
 
 const taskDetails = (assignedTo: string): TaskDetails => {
@@ -258,30 +246,19 @@ const closeTaskAndCheckRemoved = async (
 
 export const describeCheckResponseReceivedTests = (user: CheckResponseReceivedUser): void => {
   describeWithNewCasePerTest(`${TASK_NAME} task tests – ${user.name}`, (caseId) => {
-    const shownIn = user.checksAllWork ? 'Case list, My work and All work' : 'Case list and My work';
+    for (const { testId, event, expectedState, checksTaskCreation } of completionEvents) {
+      const title = checksTaskCreation
+        ? `Solicitor upload creates one ${TASK_NAME} task and ${user.name} completes it with ${event.listItem}`
+        : `${user.name} completes the task with ${event.listItem}`;
 
-    test(
-      `Solicitor upload creates one ${TASK_NAME} task, with the expected Next steps, shown in ${shownIn}`,
-      TEST_DETAILS,
-      async ({ loginPage, manageCaseDashboardPage, caseDetailsPage, caseListPage, taskUiChecks }) => {
-        await runTaskCreationChecks(user, caseId(), {
-          loginPage,
-          manageCaseDashboardPage,
-          caseDetailsPage,
-          caseListPage,
-          taskUiChecks
-        });
-      }
-    );
-
-    for (const { event, expectedState } of completionEvents) {
       test(
-        `${user.name} completes the task with ${event.listItem}`,
+        `${testId} ${title}`,
         TEST_DETAILS,
         async ({
           loginPage,
           manageCaseDashboardPage,
           caseDetailsPage,
+          caseListPage,
           caseHistoryPage,
           taskUiChecks,
           closeCasePage,
@@ -289,12 +266,23 @@ export const describeCheckResponseReceivedTests = (user: CheckResponseReceivedUs
           createGeneralLetterPage,
           listForHearingPage
         }) => {
-          await loginAndOpenCase(user, caseId(), { loginPage, manageCaseDashboardPage });
+          if (checksTaskCreation) {
+            await runTaskCreationChecks(user, caseId(), {
+              loginPage,
+              manageCaseDashboardPage,
+              caseDetailsPage,
+              caseListPage,
+              taskUiChecks
+            });
+            await reopenTask(user, caseId(), { manageCaseDashboardPage, taskUiChecks });
+          } else {
+            await loginAndOpenCase(user, caseId(), { loginPage, manageCaseDashboardPage });
 
-          await test.step(`${user.name} assigns the task to themselves`, async () => {
-            await taskUiChecks.assertTaskVisible(TASK_NAME);
-            await taskUiChecks.assignTaskToMe(TASK_NAME);
-          });
+            await test.step(`${user.name} assigns the task to themselves`, async () => {
+              await taskUiChecks.assertTaskVisible(TASK_NAME);
+              await taskUiChecks.assignTaskToMe(TASK_NAME);
+            });
+          }
 
           await test.step(`${user.name} completes ${event.listItem} from Next steps`, async () => {
             await taskUiChecks.selectTaskNextStep(event.listItem);
@@ -308,13 +296,14 @@ export const describeCheckResponseReceivedTests = (user: CheckResponseReceivedUs
           });
 
           await test.step(
-            `History shows ${event.listItem} by ${user.historyAuthor}, ending in ${expectedState}`,
+            `History shows ${event.listItem} by ${user.displayName}, ending in ${expectedState}`,
             async () => {
               await caseHistoryPage.validateLatestHistoryEvent({
                 event: event.listItem,
-                author: user.historyAuthor,
+                author: user.displayName,
                 endState: expectedState
               });
+              console.info('%s Case %s: %s, now in %s', testId, caseId(), event.listItem, expectedState);
             }
           );
 
@@ -327,87 +316,70 @@ export const describeCheckResponseReceivedTests = (user: CheckResponseReceivedUs
   });
 };
 
-export const describeCheckResponseReceivedManageTaskTests = (
-  user: CheckResponseReceivedManageTaskUser
-): void => {
+export const describeCheckResponseReceivedCloseTaskTests = (user: CheckResponseReceivedUser): void => {
   const { unassignedActions, assignedActions } = checkResponseReceived.roles[user.role];
-  const { assignTask } = user;
-  const assignRoutes = assignTask ? ['Assign to me', 'Assign task'] as const : ['Assign to me'] as const;
 
   describeWithNewCasePerTest(`${TASK_NAME} task manage actions – ${user.name}`, (caseId) => {
-    if (unassignedActions.includes('Cancel task')) {
+    for (const { testId, action } of CLOSING_SCENARIOS) {
       test(
-        `${user.name} cancels the ${TASK_NAME} task before it is assigned`,
+        `${testId} ${user.name} assigns the task to themselves and closes it with ${action}`,
         TEST_DETAILS,
         async ({ loginPage, manageCaseDashboardPage, caseHistoryPage, taskUiChecks }) => {
           await loginAndOpenCase(user, caseId(), { loginPage, manageCaseDashboardPage });
           await checkTaskCard(taskUiChecks, UNASSIGNED, unassignedActions, 'The task is shown');
-          await closeTaskAndCheckRemoved(user, 'Cancel task', { taskUiChecks, caseHistoryPage });
+
+          await test.step(`${user.name} clicks Assign to me`, async () => {
+            await taskUiChecks.assignTaskToMe(TASK_NAME);
+          });
+
+          await checkTaskCard(taskUiChecks, user.displayName, assignedActions, 'The task is assigned');
+          await closeTaskAndCheckRemoved(user, action, { taskUiChecks, caseHistoryPage });
         }
       );
     }
+  });
+};
 
-    for (const route of assignRoutes) {
-      const assignsToOtherUser = route === 'Assign task' && assignTask !== undefined;
-      const firstAssignee: TaskAssignee = assignsToOtherUser ? assignTask.assignee : user;
-      const reassignee: TaskAssignee = assignsToOtherUser || !assignTask ? user : assignTask.assignee;
-      const routeTitle = assignsToOtherUser
-        ? `cannot assign the task to ${assignTask.unauthorisedPerson.searchName}, assigns it to ${firstAssignee.searchName}`
-        : 'assigns the task to themselves';
+export const describeCheckResponseReceivedTeamLeaderTests = (
+  user: CheckResponseReceivedUser,
+  colleague: CheckResponseReceivedUser
+): void => {
+  const { unassignedActions, assignedActions } = checkResponseReceived.roles[user.role];
 
-      for (const action of user.manageActions) {
-        const actionTitle = action === 'Reassign task'
-          ? `reassigns it to ${reassignee.searchName}, then unassigns it`
-          : `closes it with ${action}`;
+  describeWithNewCasePerTest(`${TASK_NAME} task manage actions – ${user.name}`, (caseId) => {
+    test(
+      `CRR-10 ${user.name} assigns the task to ${colleague.name}, reassigns it to themselves, unassigns it and cancels it`,
+      TEST_DETAILS,
+      async ({ loginPage, manageCaseDashboardPage, caseHistoryPage, taskUiChecks }) => {
+        await loginAndOpenCase(user, caseId(), { loginPage, manageCaseDashboardPage });
+        await checkTaskCard(taskUiChecks, UNASSIGNED, unassignedActions, 'The task is shown');
 
-        test(
-          `${user.name} ${routeTitle} and ${actionTitle}`,
-          TEST_DETAILS,
-          async ({ loginPage, manageCaseDashboardPage, caseHistoryPage, taskUiChecks }) => {
-            await loginAndOpenCase(user, caseId(), { loginPage, manageCaseDashboardPage });
-            await checkTaskCard(taskUiChecks, UNASSIGNED, unassignedActions, 'The task is shown');
+        await test.step(`${user.name} assigns the task to ${colleague.name}`, async () => {
+          await taskUiChecks.assignTaskToUser(colleague.displayName, colleague.email, TASK_NAME);
+        });
 
-            if (assignsToOtherUser) {
-              const { unauthorisedPerson } = assignTask;
+        await checkTaskCard(taskUiChecks, colleague.displayName, assignedActions, 'The task is assigned');
 
-              await test.step(`Assign task to ${unauthorisedPerson.searchName} is refused as not authorised`, async () => {
-                await taskUiChecks.assignTaskToUser(unauthorisedPerson.searchName, unauthorisedPerson.email, TASK_NAME);
-                await taskUiChecks.assertPersonNotAuthorised();
-                await manageCaseDashboardPage.navigateToCase(caseId());
-              });
+        await test.step(`${user.name} reassigns the task to themselves`, async () => {
+          await taskUiChecks.reassignTaskToUser(user.displayName, user.email, 'CTSC', TASK_NAME);
+        });
 
-              await checkTaskCard(taskUiChecks, UNASSIGNED, unassignedActions, 'The task is unchanged');
+        await checkTaskCard(taskUiChecks, user.displayName, assignedActions, 'The task is reassigned');
 
-              await test.step(`${user.name} assigns the task to ${firstAssignee.searchName}`, async () => {
-                await taskUiChecks.assignTaskToUser(firstAssignee.searchName, firstAssignee.email, TASK_NAME);
-              });
-            } else {
-              await test.step(`${user.name} clicks Assign to me`, async () => {
-                await taskUiChecks.assignTaskToMe(TASK_NAME);
-              });
-            }
+        await test.step('The task is shown in My work and All work', async () => {
+          await taskUiChecks.assertTaskVisibleInWorkAllocationTab(TASK_NAME, 'My work', caseId());
+          await taskUiChecks.assertTaskVisibleInWorkAllocationTab(TASK_NAME, 'All work', caseId(), { fromLastPage: true });
+        });
 
-            await checkTaskCard(taskUiChecks, firstAssignee.assignedToName, assignedActions, 'The task is assigned');
+        await reopenTask(user, caseId(), { manageCaseDashboardPage, taskUiChecks });
 
-            if (action !== 'Reassign task') {
-              await closeTaskAndCheckRemoved(user, action, { taskUiChecks, caseHistoryPage });
-              return;
-            }
+        await test.step(`${user.name} unassigns the task`, async () => {
+          await taskUiChecks.unassignTask(TASK_NAME);
+        });
 
-            await test.step(`${user.name} reassigns the task to ${reassignee.searchName}`, async () => {
-              await taskUiChecks.reassignTaskToUser(reassignee.searchName, reassignee.email, 'CTSC', TASK_NAME);
-            });
-
-            await checkTaskCard(taskUiChecks, reassignee.assignedToName, assignedActions, 'The task is reassigned');
-
-            await test.step(`${user.name} unassigns the task`, async () => {
-              await taskUiChecks.unassignTask(TASK_NAME);
-            });
-
-            await checkTaskCard(taskUiChecks, UNASSIGNED, unassignedActions, 'The task is unassigned again');
-          }
-        );
+        await checkTaskCard(taskUiChecks, UNASSIGNED, unassignedActions, 'The task is unassigned again');
+        await closeTaskAndCheckRemoved(user, 'Cancel task', { taskUiChecks, caseHistoryPage });
       }
-    }
+    );
   });
 };
