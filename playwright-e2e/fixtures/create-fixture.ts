@@ -458,6 +458,7 @@ export const test = base.extend<CreateFixtures>({
   },
   amendFinalOrderPage: async ({ page }, use) => {
     await use(new AmendFinalOrderPage(page));
+  },
   applicationNotApprovedPage: async ({ page }, use): Promise<void> => {
     await use(new ApplicationNotApprovedPage(page));
   }
