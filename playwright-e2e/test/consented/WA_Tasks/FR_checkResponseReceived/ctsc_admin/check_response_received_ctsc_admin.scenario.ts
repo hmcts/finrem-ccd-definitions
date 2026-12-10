@@ -1,14 +1,11 @@
 import config from '../../../../../config/config.ts';
-import type { CheckResponseReceivedManageTaskUser } from '../check_response_received.common.ts';
+import { envTestData } from '../../../../../data-utils/test_data/EnvTestDataConfig.ts';
+import type { CheckResponseReceivedUser } from '../check_response_received.common.ts';
 
-export const ctscAdmin: CheckResponseReceivedManageTaskUser = {
+export const ctscAdmin: CheckResponseReceivedUser = {
   name: 'CTSC Admin',
   email: config.ctsc_admin.email,
   password: config.ctsc_admin.password,
-  historyAuthor: 'Ctsc ADMIN',
-  checksAllWork: false,
-  role: 'admin',
-  searchName: 'CTSC Admin',
-  assignedToName: 'Ctsc Admin',
-  manageActions: ['Cancel task', 'Mark as done']
+  displayName: envTestData.CTSC_ADMIN_NAME,
+  role: 'admin'
 };
