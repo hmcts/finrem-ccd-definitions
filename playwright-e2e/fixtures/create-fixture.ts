@@ -96,6 +96,7 @@ import { GlobalSearchPage } from '../pages/GlobalSearchPage.ts';
 import { ReviewApplicationTask } from '../pages/WAtasks/ReviewApplicationTask.ts';
 import { AttachScannedDocumentsPage } from '../pages/events/attach-scanned-doc/AttachScannedDocumentsPage.ts';
 import { HwfFeeAccountDebitedPage } from '../pages/events/hwf-fee-account-debited/HwfFeeAccountDebitedPage.ts';
+import {ApplicationNotApprovedPage} from '../pages/events/application-not-approved/ApplicationNotApproved.ts';
 
 const commonActionsHelper = new CommonActionsHelper();
 const solicitorDetailsHelper = new SolicitorDetailsHelper();
@@ -185,6 +186,7 @@ type CreateFixtures = {
   globalSearchPage: GlobalSearchPage;
   reviewApplicationTask: ReviewApplicationTask;
   attachScannedDocumentsPage: AttachScannedDocumentsPage;
+  applicationNotApprovedPage: ApplicationNotApprovedPage;
 };
 
 export const test = base.extend<CreateFixtures>({
@@ -451,5 +453,8 @@ export const test = base.extend<CreateFixtures>({
   },
   attachScannedDocumentsPage: async ({ page }, use) => {
     await use(new AttachScannedDocumentsPage(page));
+  },
+  applicationNotApprovedPage: async ({ page }, use): Promise<void> => {
+    await use(new ApplicationNotApprovedPage(page));
   }
 });
