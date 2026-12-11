@@ -317,6 +317,7 @@ export const PayloadPath = {
     applicationPaymentSubmission: "./playwright-e2e/resources/payload/consented/solicitor/case-submission.json",
     issueApplication: "./playwright-e2e/resources/payload/consented/caseworker/issue-application.json",
     createFlag: "./playwright-e2e/resources/payload/consented/caseworker/create-flag.json",
+    orderRefusal: "./playwright-e2e/resources/payload/consented/judiciary/order-refusal.json",
     solicitorUploadDocument: "./playwright-e2e/resources/payload/consented/solicitor/solicitor-upload-document.json",
     respondToOrder: "./playwright-e2e/resources/payload/consented/solicitor/respond-to-order.json",
     assignToJudgeFromRespondToOrder: "./playwright-e2e/resources/payload/consented/caseworker/assign-to-judge-from-respond-to-order.json",
