@@ -61,9 +61,6 @@ export class CcdApi {
     // When given, replaces the shared test document in the case data.
     caseDocument?: CaseDocument
   ): Promise<string> {
-    if (!process.env.CI) {
-      console.info('Creating CCD case with event %s...', eventId);
-    }
     const authToken = await getUserToken(userName, password);
     const userId = await getUserId(userName);
     const serviceToken = await getServiceToken();
@@ -117,12 +114,9 @@ export class CcdApi {
     dataLocation: string,
     replacements: ReplacementAction[] = [],
     // When given, replaces the shared test document in the event data.
-    caseDocument?: CaseDocument
+    caseDocument?: CaseDocument,
+    ignoreWarning: boolean = false
   ): Promise<any> {
-    if (!process.env.CI) {
-      console.info('Updating CCD case id %s with event %s...', caseId, eventId);
-    }
-
     const authToken = await getUserToken(userName, password);
     const userId = await getUserId(userName);
     const serviceToken = await getServiceToken();
@@ -156,7 +150,8 @@ export class CcdApi {
         summary: 'Updating Case',
         description: 'For CCD E2E Test'
       },
-      event_token: eventToken
+      event_token: eventToken,
+      ignore_warning: ignoreWarning
     };
     
     const saveCaseResponse = await this.saveCase(
@@ -192,10 +187,6 @@ export class CcdApi {
     jsonObject: any,
     shareCaseRef?: string
   ): Promise<any> {
-    if (!process.env.CI) {
-      console.info('Updating CCD case id %s with event %s (from JSON object)...', caseId, eventId);
-    }
-
     const authToken = await getUserToken(userName, password);
     const userId = await getUserId(userName);
     const serviceToken = await getServiceToken();

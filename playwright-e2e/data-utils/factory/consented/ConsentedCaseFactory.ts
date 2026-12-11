@@ -38,10 +38,15 @@ export class ConsentedCaseFactory {
     return this.buildConsentedCaseWithSteps([]);
   }
 
-  static async createConsentedCaseUpToApplicationPaymentSubmission(): Promise<string> {
-    return this.buildConsentedCaseWithSteps([
-      (id) => {return ConsentedEventApi.solicitorSubmitCase(id);}
-    ]);
+  static async createConsentedCaseUpToApplicationPaymentSubmission(
+    replacements: ReplacementAction[] = []
+  ): Promise<string> {
+    return this.buildConsentedCaseWithSteps(
+      [
+        (id) => { return ConsentedEventApi.solicitorSubmitCase(id); }
+      ],
+      replacements
+    );
   }
 
   static async createConsentedCaseSubmittedWithFeeAccount(): Promise<string> {
@@ -54,6 +59,14 @@ export class ConsentedCaseFactory {
     return this.buildConsentedCaseWithSteps([
       (id) => {return ConsentedEventApi.solicitorSubmitCase(id);},
       (id) => {return ConsentedEventApi.caseWorkerHWFDecisionMade(id);}
+    ]);
+  }
+
+  static async createConsentedCaseUpToAwaitingInformation(): Promise<string> {
+    return this.buildConsentedCaseWithSteps([
+      (id) => {return ConsentedEventApi.solicitorSubmitCase(id);},
+      (id) => {return ConsentedEventApi.caseWorkerHWFDecisionMade(id);},
+      (id) => {return ConsentedEventApi.caseWorkerAwaitingInformation(id);}
     ]);
   }
 
