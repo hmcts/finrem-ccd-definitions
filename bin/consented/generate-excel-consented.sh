@@ -20,7 +20,7 @@ if [ "$ENABLE_WA" = "true" ]; then
   publishWAEvent="Y"
   outputFile="../definitions/consented/xlsx/ccd-config-${FR_ENV:-base}-consented-wa-${GIT_COMMIT:-base}.xlsx"
 else
-  publishWAEvent="Y"
+  publishWAEvent="N"
   outputFile="../definitions/consented/xlsx/ccd-config-${FR_ENV:-base}-consented-${GIT_COMMIT:-base}.xlsx"
 fi
 
