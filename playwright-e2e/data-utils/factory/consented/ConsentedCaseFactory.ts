@@ -41,9 +41,12 @@ export class ConsentedCaseFactory {
   static async createConsentedCaseUpToApplicationPaymentSubmission(
     replacements: ReplacementAction[] = []
   ): Promise<string> {
-    return this.buildConsentedCaseWithSteps([
-      (id) => {return ConsentedEventApi.solicitorSubmitCase(id);}
-    ], replacements);
+    return this.buildConsentedCaseWithSteps(
+      [
+        (id) => { return ConsentedEventApi.solicitorSubmitCase(id); }
+      ],
+      replacements
+    );
   }
 
   static async createConsentedCaseSubmittedWithFeeAccount(): Promise<string> {
