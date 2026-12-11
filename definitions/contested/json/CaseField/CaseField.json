@@ -9115,5 +9115,147 @@
     "FieldTypeParameter": "FR_uploadCaseDocument",
     "SecurityClassification": "Public",
     "Searchable": "N"
+  },
+  {
+    "LiveFrom": "15/12/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "ID": "applicantAccessCodes",
+    "Label": " ",
+    "FieldType": "Collection",
+    "FieldTypeParameter": "FR_accessCodeEntry",
+    "SecurityClassification": "Public",
+    "Searchable": "N"
+  },
+  {
+    "LiveFrom": "15/12/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "ID": "respondentAccessCodes",
+    "Label": " ",
+    "FieldType": "Collection",
+    "FieldTypeParameter": "FR_accessCodeEntry",
+    "SecurityClassification": "Public",
+    "Searchable": "N"
+  },
+  {
+    "LiveFrom": "15/12/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "ID": "uploadedCuiApplicantDocuments",
+    "Label": "Citizen Documents",
+    "FieldType": "Collection",
+    "FieldTypeParameter": "CU_ct_citizenUploadedDocument",
+    "SecurityClassification": "Public",
+    "Searchable": "N"
+  },
+  {
+    "LiveFrom": "15/12/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "ID": "uploadedCuiRespondentDocuments",
+    "Label": "Citizen Documents",
+    "FieldType": "Collection",
+    "FieldTypeParameter": "CU_ct_citizenUploadedDocument",
+    "SecurityClassification": "Public",
+    "Searchable": "N"
+  },
+  {
+    "LiveFrom": "15/12/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "ID": "applicantDocCollection",
+    "Label": "Applicant citizen uploaded documents",
+    "FieldType": "Collection",
+    "FieldTypeParameter": "CU_ct_citizenUploadedDocument",
+    "SecurityClassification": "Public",
+    "Searchable": "N"
+  },
+  {
+    "LiveFrom": "15/12/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "ID": "respondentDocCollection",
+    "Label": "Respondent citizen uploaded documents",
+    "FieldType": "Collection",
+    "FieldTypeParameter": "CU_ct_citizenUploadedDocument",
+    "SecurityClassification": "Public",
+    "Searchable": "N"
+  },
+  {
+    "LiveFrom": "15/12/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "ID": "fdrRespondentDocCollection",
+    "Label": "Respondent citizen uploaded FDR documents",
+    "FieldType": "Collection",
+    "FieldTypeParameter": "CU_ct_citizenUploadedDocument",
+    "SecurityClassification": "Public",
+    "Searchable": "N"
+  },
+  {
+    "LiveFrom": "15/12/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "ID": "fdrApplicantDocCollection",
+    "Label": "Applicant citizen uploaded FDR documents",
+    "FieldType": "Collection",
+    "FieldTypeParameter": "CU_ct_citizenUploadedDocument",
+    "SecurityClassification": "Public",
+    "Searchable": "N"
+  },
+  {
+    "LiveFrom": "15/12/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "ID": "divorceRespondentDocCollection",
+    "Label": "Respondent citizen uploaded divorce documents",
+    "FieldType": "Collection",
+    "FieldTypeParameter": "CU_ct_citizenUploadedDocument",
+    "SecurityClassification": "Public",
+    "Searchable": "N"
+  },
+  {
+    "LiveFrom": "15/12/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "ID": "divorceApplicantDocCollection",
+    "Label": "Applicant citizen uploaded divorce documents",
+    "FieldType": "Collection",
+    "FieldTypeParameter": "CU_ct_citizenUploadedDocument",
+    "SecurityClassification": "Public",
+    "Searchable": "N"
+  },
+  {
+    "LiveFrom": "15/12/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "ID": "hearingRespondentDocCollection",
+    "Label": "Respondent citizen uploaded hearing bundle documents",
+    "FieldType": "Collection",
+    "FieldTypeParameter": "CU_ct_citizenUploadedDocument",
+    "SecurityClassification": "Public",
+    "Searchable": "N"
+  },
+  {
+    "LiveFrom": "15/12/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "ID": "hearingApplicantDocCollection",
+    "Label": "Applicant citizen uploaded hearing bundle documents",
+    "FieldType": "Collection",
+    "FieldTypeParameter": "CU_ct_citizenUploadedDocument",
+    "SecurityClassification": "Public",
+    "Searchable": "N"
+  },
+  {
+    "LiveFrom": "15/12/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "ID": "formCApplicantCitizen",
+    "Label": "Form C Applicant Citizen",
+    "HintText": "Form C Applicant Citizen",
+    "FieldType": "Document",
+    "SecurityClassification": "Public",
+    "Searchable": "N",
+    "CategoryID": "hearingNotices"
+  },
+  {
+    "LiveFrom": "15/12/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "ID": "formCRespondentCitizen",
+    "Label": "Form C Respondent Citizen",
+    "HintText": "Form C Respondent Citizen",
+    "FieldType": "Document",
+    "SecurityClassification": "Public",
+    "Searchable": "N",
+    "CategoryID": "hearingNotices"
   }
 ]

@@ -187,5 +187,25 @@
     "ReadOnly": "N",
     "Disabled": "F",
     "CaseAccessCategories": ""
+  },
+  {
+    "RoleName" : "[APPLICANT]",
+    "Authorisation": "",
+    "CaseTypeID": "FinancialRemedyContested",
+    "AccessProfiles": "[APPLICANT]",
+    "ReadOnly": "N",
+    "Disabled": "F",
+    "CaseAccessCategories": "",
+    "LiveFrom": "15/12/2026"
+  },
+  {
+    "RoleName" : "[RESPONDENT]",
+    "Authorisation": "",
+    "CaseTypeID": "FinancialRemedyContested",
+    "AccessProfiles": "[RESPONDENT]",
+    "ReadOnly": "N",
+    "Disabled": "F",
+    "CaseAccessCategories": "",
+    "LiveFrom": "15/12/2026"
   }
 ]
