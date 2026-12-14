@@ -41,9 +41,12 @@ export class ConsentedCaseFactory {
   static async createConsentedCaseUpToApplicationPaymentSubmission(
     replacements: ReplacementAction[] = []
   ): Promise<string> {
-    return this.buildConsentedCaseWithSteps([
-      (id) => {return ConsentedEventApi.solicitorSubmitCase(id);}
-    ], replacements);
+    return this.buildConsentedCaseWithSteps(
+      [
+        (id) => { return ConsentedEventApi.solicitorSubmitCase(id); }
+      ],
+      replacements
+    );
   }
 
   static async createConsentedCaseSubmittedWithFeeAccount(): Promise<string> {
@@ -61,7 +64,8 @@ export class ConsentedCaseFactory {
 
   static async createConsentedCaseUpToAwaitingInformation(): Promise<string> {
     return this.buildConsentedCaseWithSteps([
-      (id) => {return ConsentedEventApi.solicitorSubmitCaseWithFeeAccount(id);},
+      (id) => {return ConsentedEventApi.solicitorSubmitCase(id);},
+      (id) => {return ConsentedEventApi.caseWorkerHWFDecisionMade(id);},
       (id) => {return ConsentedEventApi.caseWorkerAwaitingInformation(id);}
     ]);
   }
@@ -81,6 +85,16 @@ export class ConsentedCaseFactory {
       (id) => {return ConsentedEventApi.solicitorSubmitCase(id);},
       (id) => {return ConsentedEventApi.caseWorkerIssueApplication(id);}
     ], replacements, options);
+  }
+
+  // Refused and responded to, which creates the Review Order Response task.
+  static async createConsentedCaseUpToResponseReceived(): Promise<string> {
+    return this.buildConsentedCaseWithSteps([
+      (id) => {return ConsentedEventApi.solicitorSubmitCaseWithFeeAccount(id);},
+      (id) => {return ConsentedEventApi.ctscAdminIssueSubmittedApplication(id);},
+      (id) => {return ConsentedEventApi.judgeRefuseOrder(id);},
+      (id) => {return ConsentedEventApi.solicitorRespondToOrder(id);}
+    ]);
   }
 
   static async createConsentedCaseUpToCreateFlag(): Promise<string> {
