@@ -10,12 +10,13 @@ export class ConsentedEventApi {
 
   private static async updateCaseWorkerSteps(
     caseId: string,
-    steps: { event: string; payload?: string }[]
+    steps: { event: string; payload?: string }[],
+    { email, password }: { email: string; password: string } = config.caseWorker
   ): Promise<void> {
     for (const step of steps) {
       await ccdApi.updateCaseInCcd(
-        config.caseWorker.email,
-        config.caseWorker.password,
+        email,
+        password,
         caseId,
         CaseType.Consented,
         step.event,
@@ -90,6 +91,47 @@ export class ConsentedEventApi {
     ]);
   }
 
+  static async ctscAdminIssueSubmittedApplication(caseId: string): Promise<void> {
+    await this.updateCaseWorkerSteps(caseId, [
+      { event: ConsentedEvents.issueApplication.ccdCallback, payload: PayloadPath.Consented.issueApplication }
+    ], config.ctsc_admin);
+  }
+
+  static async judgeRefuseOrder(caseId: string): Promise<void> {
+    await ccdApi.updateCaseInCcd(
+      config.judge.email,
+      config.judge.password,
+      caseId,
+      CaseType.Consented,
+      ConsentedEvents.orderRefusal.ccdCallback,
+      PayloadPath.Consented.orderRefusal,
+      [
+        {
+          action: 'insert',
+          key: 'orderRefusalOnScreen.orderRefusalDate',
+          value: DateHelper.getCurrentDate()
+        }
+      ]
+    );
+  }
+
+  // The amended consent order is a new upload, so it belongs to this case only.
+  static async solicitorRespondToOrder(caseId: string): Promise<void> {
+    const { email, password } = config.applicant_solicitor;
+    const amendedConsentOrder = await new DocumentClient(email, password)
+      .uploadCaseDocument(CaseType.Consented, 'amended-consent-order.pdf');
+    await ccdApi.updateCaseInCcd(
+      email,
+      password,
+      caseId,
+      CaseType.Consented,
+      ConsentedEvents.respondToOrder.ccdCallback,
+      PayloadPath.Consented.respondToOrder,
+      [],
+      amendedConsentOrder
+    );
+  }
+
   static async caseWorkerAwaitingInformation(caseId: string) {
     await this.updateCaseWorkerSteps(caseId, [
       { event: ConsentedEvents.awaitingInformation.ccdCallback }
@@ -130,22 +172,9 @@ export class ConsentedEventApi {
    * Review Application task again (the re-review).
    * Expects the case in awaitingResponse: the refusal callback moves it there
    * directly, so Send Order (orderMade only) is not part of this flow.
-   * The amended consent order is a new upload, so it belongs to this case only.
    */
   static async returnRefusedOrderToJudge(caseId: string): Promise<void> {
-    const { email, password } = config.applicant_solicitor;
-    const amendedConsentOrder = await new DocumentClient(email, password)
-      .uploadCaseDocument(CaseType.Consented, 'amended-consent-order.pdf');
-    await ccdApi.updateCaseInCcd(
-      email,
-      password,
-      caseId,
-      CaseType.Consented,
-      ConsentedEvents.respondToOrder.ccdCallback,
-      PayloadPath.Consented.respondToOrder,
-      [],
-      amendedConsentOrder
-    );
+    await this.solicitorRespondToOrder(caseId);
     await this.updateCaseWorkerSteps(caseId, [
       {
         event: ConsentedEvents.assignToJudgeFromRespondToOrder.ccdCallback,
