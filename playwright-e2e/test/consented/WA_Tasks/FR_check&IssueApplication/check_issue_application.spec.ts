@@ -81,7 +81,7 @@ test.describe('Check and Issue Application task tests', () => {
 
         await test.step(`${user.name} can see and assign the task`, async () => {
           await loginAndOpenCase(user, caseId, sessionPages);
-          await taskUiChecks.submitTask(TaskName.CheckHelpWithFees, TaskCompletionEventName.HWFApplicationAccepted);
+          await taskUiChecks.submitEventFromTask(TaskName.CheckHelpWithFees, TaskCompletionEventName.HWFApplicationAccepted);
 
           await taskUiChecks.assertTaskUI(
             {
@@ -134,7 +134,7 @@ test.describe('Check and Issue Application task tests', () => {
           caseId,
           sessionPages
         );
-        await taskUiChecks.submitTask(TaskName.CheckHelpWithFees, TaskCompletionEventName.FeeAccountDebited);
+        await taskUiChecks.submitEventFromTask(TaskName.CheckHelpWithFees, TaskCompletionEventName.FeeAccountDebited);
         await taskUiChecks.assertTaskAndActionsInWorkAllocationTab(
           TASK_NAME,
           'All work',

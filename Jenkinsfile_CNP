@@ -41,9 +41,12 @@ def nonProdFinremSecrets = [
         secret('password-solicitor', 'PASSWORD_SOLICITOR'),
         secret('username-caseworker', 'USERNAME_CASEWORKER'),
         secret('password-caseworker', 'PASSWORD_CASEWORKER'),
-        secret('fr-judge-username','USERNAME_JUDGE'),
+        secret('fr-judge-username', 'USERNAME_JUDGE'),
         secret('fr-judge-password', 'PASSWORD_JUDGE'),
         secret('fr-judge-id', 'PLAYWRIGHT_JUDGE_ID'),
+        secret('fr-wa-judge-username', 'WA_JUDGE_LOPEZ_USERNAME'),
+        secret('fr-wa-judge-password', 'WA_JUDGE_PASSWORD'),
+        secret('fr-wa-judge-id', 'WA_JUDGE_ID'),
         secret('idam-client-secret', 'IDAM_CLIENT_SECRET'),
         secret('ccd-submission-s2s-auth-secret', 'CCD_SUBMIT_S2S_SECRET'),
         secret('finrem-doc-s2s-auth-secret', 'FINREM_DOC_GEN_SERVICE_S2S_KEY'),
@@ -103,7 +106,13 @@ def perftestAndITHCAllowedSecrets = nonProdFinremSecrets.findAll { vaultSecret -
 }
 
 def demoFinremSecrets = nonProdFinremSecrets.collect { vaultSecret ->
-    if (vaultSecret.envVariable in ['PLAYWRIGHT_APPLICANT_SOLICITOR_ID', 'PLAYWRIGHT_RESPONDENT_SOLICITOR_ID']) {
+    if (vaultSecret.envVariable in [
+            'PLAYWRIGHT_APPLICANT_SOLICITOR_ID',
+            'PLAYWRIGHT_RESPONDENT_SOLICITOR_ID',
+            'PLAYWRIGHT_JUDGE_ID',
+            'WA_JUDGE_PASSWORD',
+            'WA_JUDGE_ID'
+    ]) {
         return vaultSecret + [envVariable: "${vaultSecret.envVariable}_DEMO"]
     }
     return vaultSecret

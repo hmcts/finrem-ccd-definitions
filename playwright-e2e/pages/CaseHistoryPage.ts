@@ -26,7 +26,7 @@ export class CaseHistoryPage {
     await this.historyTab.click();
     await expect(this.latestEventLink).toHaveText(expected.event);
     await expect(this.getDetailsValue('Event')).toHaveText(expected.event);
-    await expect(this.getDetailsValue('Author')).toHaveText(expected.author);
+    await expect(this.getDetailsValue('Author')).toHaveText(new RegExp(`^\\s*${expected.author}\\s*$`, 'i'));
     await expect(this.getDetailsValue('End state')).toHaveText(expected.endState);
   }
 

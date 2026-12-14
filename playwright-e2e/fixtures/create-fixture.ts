@@ -87,14 +87,18 @@ import {JudgeUploadApprovedOrderPage} from '../pages/events/judge-upload-approve
 import {RemoveCaseDocumentPage} from '../pages/events/remove-case-document/RemoveCaseDocumentPage.ts';
 import { StopRepresentingClientPage } from '../pages/events/stop-representing-client/StopRepresentingClientPage.ts';
 import { CloseCasePage } from '../pages/events/close-case/CloseCasePage.ts';
+import { AssignToJudgeFromRespondToOrderPage } from '../pages/events/assign-to-judge/AssignToJudgeFromRespondToOrderPage.ts';
 import { TaskUiChecks } from '../pages/WAtasks/TaskUiChecks.ts';
 import { CreateGeneralLetterPage } from '../pages/events/create-general-letter/CreateGeneralLetterPage.ts';
 import { ListForHearingPage } from '../pages/events/list-for-hearing/ListForHearingPage.ts';
 import { CaseHistoryPage } from '../pages/CaseHistoryPage.ts';
 import { JudgeSession } from '../pages/WAtasks/JudgeSession.ts';
+import { GlobalSearchPage } from '../pages/GlobalSearchPage.ts';
 import { ReviewApplicationTask } from '../pages/WAtasks/ReviewApplicationTask.ts';
 import { AttachScannedDocumentsPage } from '../pages/events/attach-scanned-doc/AttachScannedDocumentsPage.ts';
 import { HwfFeeAccountDebitedPage } from '../pages/events/hwf-fee-account-debited/HwfFeeAccountDebitedPage.ts';
+import { AmendFinalOrderPage } from '../pages/events/amend-final-order/AmendFinalOrderPage.ts';
+import {ApplicationNotApprovedPage} from '../pages/events/application-not-approved/ApplicationNotApproved.ts';
 
 const commonActionsHelper = new CommonActionsHelper();
 const solicitorDetailsHelper = new SolicitorDetailsHelper();
@@ -176,13 +180,17 @@ type CreateFixtures = {
   stopRepresentingClientPage: StopRepresentingClientPage;
   removeCaseDocumentPage: RemoveCaseDocumentPage;
   closeCasePage: CloseCasePage;
+  assignToJudgeFromRespondToOrderPage: AssignToJudgeFromRespondToOrderPage;
   createGeneralLetterPage: CreateGeneralLetterPage;
   listForHearingPage: ListForHearingPage;
   caseHistoryPage: CaseHistoryPage;
   taskUiChecks: TaskUiChecks;
   judgeSession: JudgeSession;
+  globalSearchPage: GlobalSearchPage;
   reviewApplicationTask: ReviewApplicationTask;
   attachScannedDocumentsPage: AttachScannedDocumentsPage;
+  amendFinalOrderPage: AmendFinalOrderPage;
+  applicationNotApprovedPage: ApplicationNotApprovedPage;
 };
 
 export const test = base.extend<CreateFixtures>({
@@ -414,6 +422,9 @@ export const test = base.extend<CreateFixtures>({
   closeCasePage: async ({ page }, use) => {    
     await use(new CloseCasePage(page, commonActionsHelper));
   },
+  assignToJudgeFromRespondToOrderPage: async ({ page }, use) => {
+    await use(new AssignToJudgeFromRespondToOrderPage(page, commonActionsHelper));
+  },
   createGeneralLetterPage: async ({ page }, use) => {
     await use(new CreateGeneralLetterPage(page));
   },
@@ -428,6 +439,9 @@ export const test = base.extend<CreateFixtures>({
   },
   judgeSession: async ({ page, loginPage, manageCaseDashboardPage }, use) => {
     await use(new JudgeSession(page, loginPage, manageCaseDashboardPage));
+  },
+  globalSearchPage: async ({ page }, use) => {
+    await use(new GlobalSearchPage(page));
   },
   reviewApplicationTask: async ({
     page,
@@ -446,5 +460,11 @@ export const test = base.extend<CreateFixtures>({
   },
   attachScannedDocumentsPage: async ({ page }, use) => {
     await use(new AttachScannedDocumentsPage(page));
+  },
+  amendFinalOrderPage: async ({ page }, use) => {
+    await use(new AmendFinalOrderPage(page));
+  },
+  applicationNotApprovedPage: async ({ page }, use): Promise<void> => {
+    await use(new ApplicationNotApprovedPage(page));
   }
 });
