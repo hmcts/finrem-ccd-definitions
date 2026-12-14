@@ -22,7 +22,7 @@ java {
 // region static code analysis
 
 pmd {
-    toolVersion = "6.55.0"
+    toolVersion = "7.22.0"
     ignoreFailures = true
     sourceSets = [sourceSets.test]
     reportsDir = file("$project.buildDir/reports/pmd")
@@ -46,14 +46,14 @@ jacocoTestReport {
 
 // endregion
 
-task highLevelDataSetup(type: JavaExec) {
+tasks.register('highLevelDataSetup', JavaExec) {
     dependsOn classes
     main = "finrem.HighLevelDataSetupApp"
-    classpath +=  sourceSets.test.runtimeClasspath
+    classpath += sourceSets.test.runtimeClasspath
     jvmArgs = ['--add-opens=java.base/java.lang.reflect=ALL-UNNAMED']
 }
 
-tasks.withType(Test) {
+tasks.withType(Test).configureEach {
     useJUnitPlatform()
 
     testLogging {
@@ -62,20 +62,37 @@ tasks.withType(Test) {
 }
 
 dependencies {
-    testImplementation group: 'org.slf4j', name: 'slf4j-api', version: '2.0.17'
-    testImplementation group: 'com.github.hmcts', name: 'befta-fw', version: '9.2.9'
-    testImplementation group: 'org.springframework', name: 'spring-web', version: '7.0.7'
+    constraints {
+        testImplementation('org.apache.commons:commons-lang3:3.18.0') {
+            because 'Remediate Cyberfort security finding'
+        }
+        testImplementation('com.google.guava:guava:33.7.2-jre') {
+            because 'Remediate Cyberfort security finding'
+        }
+        checkstyle('com.google.guava:guava:33.7.2-jre') {
+            because 'Remediate Cyberfort Guava vulnerability'
+        }
+        checkstyle('commons-beanutils:commons-beanutils:1.11.0') {
+            because 'Remediate Cyberfort security finding'
+        }
+    }
 
-    testImplementation(platform(group: 'org.junit', name: 'junit-bom', version: '5.14.4'))
-    testImplementation group: 'org.junit.jupiter', name: 'junit-jupiter'
+    testImplementation 'org.slf4j:slf4j-api:2.0.17'
+    testImplementation 'com.github.hmcts:befta-fw:9.2.9'
+    testImplementation 'org.springframework:spring-web:7.0.7'
 
-    testImplementation group: 'com.fasterxml.jackson.core', name: 'jackson-databind', version: '2.21.3'
-    testImplementation group: 'commons-io', name: 'commons-io', version: '2.21.0'
-    testImplementation group: 'org.assertj', name: 'assertj-core', version: '3.27.7'
+    testImplementation platform('org.junit:junit-bom:5.14.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
-    testRuntimeOnly('ch.qos.logback:logback-core:1.5.32')
-    testRuntimeOnly('ch.qos.logback:logback-classic:1.5.32')
-    testRuntimeOnly group: 'org.glassfish', name: 'jakarta.el', version: '4.0.2'
-    testCompileOnly group: 'org.projectlombok', name: 'lombok', version: '1.18.48'
-    testAnnotationProcessor group: 'org.projectlombok', name: 'lombok', version: '1.18.48'
+    testImplementation 'com.fasterxml.jackson.core:jackson-databind:2.21.3'
+    testImplementation 'commons-io:commons-io:2.21.0'
+    testImplementation 'org.assertj:assertj-core:3.27.7'
+
+    testRuntimeOnly 'ch.qos.logback:logback-core:1.5.32'
+    testRuntimeOnly 'ch.qos.logback:logback-classic:1.5.32'
+    testRuntimeOnly 'org.glassfish:jakarta.el:4.0.2'
+
+    testCompileOnly 'org.projectlombok:lombok:1.18.48'
+    testAnnotationProcessor 'org.projectlombok:lombok:1.18.48'
 }
