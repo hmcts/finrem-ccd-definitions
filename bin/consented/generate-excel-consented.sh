@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-ENABLE_WA=${ENABLE_WA:-false}
+ENABLE_WA=${ENABLE_WA:-true}
 
 if [ "$ENABLE_WA" = "true" ]; then
   publishWAEvent="Y"
