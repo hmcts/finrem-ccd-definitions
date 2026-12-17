@@ -206,8 +206,9 @@ test.describe(
             }
           ]);
         });
-        await test.step('Respond to consent order via API', async () => {
+        await test.step('Respond to consent order and assign to judge via API', async () => {
           await ContestedEventApi.caseworkerRespondToConsentOrder(caseId);
+          await ContestedEventApi.caseworkerAssignToJudgeConsent(caseId);
         });
 
         await test.step('Complete consent application approval', async () => {
