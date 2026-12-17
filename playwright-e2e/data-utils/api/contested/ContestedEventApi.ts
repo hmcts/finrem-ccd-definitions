@@ -326,6 +326,49 @@ export class ContestedEventApi {
     ]);
   }
 
+  static async caseworkerConsentOrderApplication(
+    caseId: string
+  ): Promise<void> {
+    await this.updateCaseWorkerSteps(caseId, [
+      {
+        event: ContestedEvents.consentOrder.ccdCallback,
+        payload: PayloadPath.Contested.consentOrderApplication
+      }
+    ]);
+  }
+
+  static async caseworkerCreateGeneralOrderConsent(
+    caseId: string
+  ): Promise<void> {
+    await this.updateCaseWorkerSteps(caseId, [
+      {
+        event: ContestedEvents.createGeneralOrderConsent.ccdCallback,
+        payload: PayloadPath.Contested.generalOrderConsent
+      }
+    ]);
+  }
+
+  static async caseworkerRespondToConsentOrder(
+    caseId: string
+  ): Promise<void> {
+    await this.updateCaseWorkerSteps(caseId, [
+      {
+        event: ContestedEvents.respondToConsentOrder.ccdCallback,
+        payload: PayloadPath.Contested.respondToConsentOrder
+      }
+    ]);
+  }
+
+  static async caseworkerAssignToJudgeConsent(
+    caseId: string
+  ): Promise<void> {
+    await this.updateCaseWorkerSteps(caseId, [
+      {
+        event: ContestedEvents.assignToJudgeConsent.ccdCallback
+      }
+    ]);
+  }
+
   static async caseWorkerProgressToCreateGeneralApplication(
     caseId: string
   ): Promise<string> {
