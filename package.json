@@ -164,6 +164,7 @@
     "webdriverio": "^9.0.7"
   },
   "resolutions": {
+    "semver": "^7.8.6",
     "@eslint/plugin-kit": "^0.7.0",
     "on-headers": "^1.1.0",
     "puppeteer-core": "^24.0.0",
@@ -173,7 +174,7 @@
     "body-parser": "^2.4.0",
     "js-yaml": "4.3.2",
     "nanoid": "5.1.16",
-    "qs": "6.16.1",
+    "qs": "6.16.2",
     "proxy-addr": "^2.0.8",
     "follow-redirects": "^1.16.1"
   },
