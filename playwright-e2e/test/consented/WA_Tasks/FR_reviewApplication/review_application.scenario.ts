@@ -24,7 +24,8 @@ export const CaseState = {
   // Referred to Judge. Mark as done and Cancel task leave the case here.
   AwaitingJudicialResponse: 'Awaiting Judicial Response',
   ConsentOrderApproved: 'Consent Order Approved',
-  ConsentOrderNotApproved: 'Consent Order Not Approved'
+  // Application Not Approved (FR_orderRefusal) leaves the case here.
+  AwaitingResponse: 'Awaiting Response'
 } as const;
 
 export const reviewApplication = defineTaskScenario({
@@ -130,7 +131,7 @@ export const reviewApplicationUserScenarios = [
   {
     user: { ...lopez, role: 'leadJudge' },
     completionAction: APPLICATION_NOT_APPROVED,
-    expectedState: CaseState.ConsentOrderNotApproved,
+    expectedState: CaseState.AwaitingResponse,
     courtReplacements: londonCourtReplacements,
     loginGroup: JudgeLoginGroup.London,
     // Every re-review test first refuses the application with Application
@@ -191,10 +192,9 @@ export const actionOptions = (scenario: Scenario): ActionOptions => {
   };
 };
 
-// Approve Application runs on every PR build (@preview), as the main way a
-// judge completes the task.
-export const scenarioTags = (scenario: Scenario): string[] => {
-  return scenario.completionAction === APPROVE_APPLICATION ? ['@waTasks', '@preview'] : ['@waTasks'];
+// WA tests don't run on PR builds (no @preview tag); they run with @waTasks.
+export const scenarioTags = (_scenario: Scenario): string[] => {
+  return ['@waTasks'];
 };
 
 const roleNames = { leadJudge: 'Lead judge', judge: 'Judge' } as const;

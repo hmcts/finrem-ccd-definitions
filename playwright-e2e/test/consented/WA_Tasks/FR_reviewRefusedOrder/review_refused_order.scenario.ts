@@ -37,9 +37,10 @@ export interface ReviewRefusedOrderUser {
   readonly email: string;
   readonly password: string;
   readonly role: keyof typeof reviewRefusedOrder.roles;
-  readonly searchName: string;
   readonly assignedToName: string;
   readonly historyAuthor: string;
+  // CTSC Team Leader repeats the CTSC Admin completion and close flows, so only CTSC Admin runs them.
+  readonly completesTask: boolean;
 }
 
 export const ctscAdmin: ReviewRefusedOrderUser = {
@@ -47,9 +48,9 @@ export const ctscAdmin: ReviewRefusedOrderUser = {
   email: config.ctsc_admin.email,
   password: config.ctsc_admin.password,
   role: 'admin',
-  searchName: 'CTSC Admin',
   assignedToName: 'Ctsc Admin',
-  historyAuthor: 'Ctsc ADMIN'
+  historyAuthor: 'Ctsc ADMIN',
+  completesTask: true
 };
 
 export const ctscTeamLeader: ReviewRefusedOrderUser = {
@@ -57,9 +58,9 @@ export const ctscTeamLeader: ReviewRefusedOrderUser = {
   email: config.ctsc_teamleader.email,
   password: config.ctsc_teamleader.password,
   role: 'teamLeader',
-  searchName: 'Ctsc Teamleader',
   assignedToName: 'Ctsc Teamleader',
-  historyAuthor: 'Ctsc TEAMLEADER'
+  historyAuthor: 'Ctsc TEAMLEADER',
+  completesTask: false
 };
 
 export const reviewRefusedOrderUsers: readonly ReviewRefusedOrderUser[] = [ctscAdmin, ctscTeamLeader];

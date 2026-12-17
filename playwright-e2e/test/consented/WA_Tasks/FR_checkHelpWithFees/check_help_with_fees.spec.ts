@@ -85,7 +85,7 @@ test.describe('Check Help With Fees task tests', () => {
 
   test(
     'Solicitor submits with Help With Fees, then CTSC Admin assigns the task and marks it as done',
-    { tag: ['@waTasks', '@preview'] },
+    { tag: ['@waTasks'] },
     async ({
       loginPage,
       manageCaseDashboardPage,
@@ -259,7 +259,7 @@ test.describe('Check Help With Fees task tests', () => {
           await manageCaseDashboardPage.navigateToCase(caseIds[index]);
           await taskUiChecks.assertTaskVisible(TASK_NAME);
           await taskUiChecks.assignTaskToMe();
-          await taskUiChecks.submitEventFromTask(event);
+          await taskUiChecks.submitEventFromTask(TASK_NAME, event);
           await caseDetailsPage.checkHasBeenUpdated(event);
           await caseDetailsPage.validateCaseState(expectedState);
           await taskUiChecks.assertTaskNotVisible(TASK_NAME);

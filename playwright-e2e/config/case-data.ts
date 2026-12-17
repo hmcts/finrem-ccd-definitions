@@ -141,6 +141,10 @@ export const ConsentedEvents: Record<string, CaseEvent> = {
     listItem: "Awaiting Payment Response",
     ccdCallback: "FR_awaitingPaymentResponseFromHWF"
   },
+  amendFinalOrder: {
+    listItem: "Amend Final Order",
+    ccdCallback: "FR_amendFinalOrder"
+  },
   // Common events
   createFlag: CommonEvents.createFlag,
   manageFlags: CommonEvents.manageFlags,
@@ -316,7 +320,8 @@ export const PayloadPath = {
     orderRefusal: "./playwright-e2e/resources/payload/consented/judiciary/order-refusal.json",
     solicitorUploadDocument: "./playwright-e2e/resources/payload/consented/solicitor/solicitor-upload-document.json",
     respondToOrder: "./playwright-e2e/resources/payload/consented/solicitor/respond-to-order.json",
-    assignToJudgeFromRespondToOrder: "./playwright-e2e/resources/payload/consented/caseworker/assign-to-judge-from-respond-to-order.json"
+    assignToJudgeFromRespondToOrder: "./playwright-e2e/resources/payload/consented/caseworker/assign-to-judge-from-respond-to-order.json",
+    uploadApprovedOrder: "./playwright-e2e/resources/payload/consented/caseworker/upload-approved-order.json"
   },
   Contested: {
     // Base case data

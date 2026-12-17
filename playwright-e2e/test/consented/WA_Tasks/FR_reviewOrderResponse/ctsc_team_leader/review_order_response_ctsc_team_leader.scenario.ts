@@ -7,10 +7,11 @@ export const ctscTeamLeader: ReviewOrderResponseManageTaskUser = {
   password: config.ctsc_teamleader.password,
   historyAuthor: 'Ctsc TEAMLEADER',
   checksAllWork: true,
+  completesTask: false,
   role: 'teamLeader',
   searchName: 'Ctsc Teamleader',
   assignedToName: 'Ctsc Teamleader',
-  manageActions: ['Cancel task', 'Mark as done', 'Reassign task'],
+  manageActions: ['Reassign task'],
   assignTask: {
     assignee: {
       searchName: 'CTSC Admin',

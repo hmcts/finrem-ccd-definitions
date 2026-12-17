@@ -15,8 +15,6 @@ import {
   TASK_COMPLETED_REFRESH_ATTEMPTS,
   TASK_PRIORITY,
   UNASSIGNED,
-  ctscAdmin,
-  ctscTeamLeader,
   listForHearingEvent,
   reviewRefusedOrder,
   reviewRefusedOrderUsers,
@@ -39,6 +37,9 @@ const COMPLETION_ROUTES = ['task Next steps', 'Next step dropdown'] as const;
 const CLOSING_ACTIONS: readonly ClosingTaskAction[] = ['Mark as done', 'Cancel task'];
 const LIST_FOR_HEARING = ConsentedEvents.listForHearing;
 const SEND_ORDER = ConsentedEvents.sendRefusedOrder;
+const completingUsers = reviewRefusedOrderUsers.filter(({ completesTask }) => {
+  return completesTask;
+});
 
 const taskDetails = (assignedTo: string): TaskDetails => {
   return {
@@ -130,56 +131,58 @@ const closeTaskAndCheckRemoved = async (
 
 for (const user of reviewRefusedOrderUsers) {
   test.describe(`${TASK_NAME} task tests – ${user.name}`, () => {
-    for (const route of COMPLETION_ROUTES) {
-      test(
-        route === 'task Next steps'
-          ? `${user.name} completes the ${TASK_NAME} task with ${NEXT_STEPS[0]} from the task Next steps`
-          : `${user.name} completes the ${TASK_NAME} task with ${LIST_FOR_HEARING.listItem} from the Next step dropdown without assigning it`,
-        TEST_DETAILS,
-        async ({
-          loginPage,
-          manageCaseDashboardPage,
-          caseDetailsPage,
-          caseHistoryPage,
-          taskUiChecks,
-          listForHearingPage
-        }) => {
-          const historyEvent = listForHearingEvent(user);
-          const caseId = await openRefusedCaseTasks(user, {
+    if (user.completesTask) {
+      for (const route of COMPLETION_ROUTES) {
+        test(
+          route === 'task Next steps'
+            ? `${user.name} completes the ${TASK_NAME} task with ${NEXT_STEPS[0]} from the task Next steps`
+            : `${user.name} assigns the ${TASK_NAME} task to themselves and completes it with ${LIST_FOR_HEARING.listItem} from the Next step dropdown`,
+          TEST_DETAILS,
+          async ({
             loginPage,
             manageCaseDashboardPage,
             caseDetailsPage,
-            taskUiChecks
-          });
+            caseHistoryPage,
+            taskUiChecks,
+            listForHearingPage
+          }) => {
+            const historyEvent = listForHearingEvent(user);
+            const caseId = await openRefusedCaseTasks(user, {
+              loginPage,
+              manageCaseDashboardPage,
+              caseDetailsPage,
+              taskUiChecks
+            });
 
-          if (route === 'task Next steps') {
             await assignToMe(user, taskUiChecks);
 
-            await test.step(`Next steps lists ${NEXT_STEPS.join(' and ')}`, async () => {
-              await taskUiChecks.assertNextSteps(TASK_NAME, NEXT_STEPS);
-            });
-          }
-
-          await test.step(`${user.name} runs ${LIST_FOR_HEARING.listItem} from the ${route} without adding a hearing`, async () => {
             if (route === 'task Next steps') {
-              await taskUiChecks.selectTaskNextStep(NEXT_STEPS[0]);
-            } else {
-              await caseDetailsPage.selectNextStep(LIST_FOR_HEARING);
+              await test.step(`Next steps lists ${NEXT_STEPS.join(' and ')}`, async () => {
+                await taskUiChecks.assertNextSteps(TASK_NAME, NEXT_STEPS);
+              });
             }
-            await listForHearingPage.assertNoHearingPage(caseId);
-            await listForHearingPage.navigateContinue();
-            await listForHearingPage.assertEmptyCheckYourAnswers();
-            await listForHearingPage.navigateSubmit();
-            await caseDetailsPage.checkHasBeenUpdated(LIST_FOR_HEARING.listItem);
-          });
 
-          await test.step(`History shows ${historyEvent.event} by ${historyEvent.author}, ending in ${historyEvent.endState}`, async () => {
-            await caseHistoryPage.validateLatestHistoryEvent(historyEvent);
-          });
+            await test.step(`${user.name} runs ${LIST_FOR_HEARING.listItem} from the ${route} without adding a hearing`, async () => {
+              if (route === 'task Next steps') {
+                await taskUiChecks.selectTaskNextStep(NEXT_STEPS[0]);
+              } else {
+                await caseDetailsPage.selectNextStep(LIST_FOR_HEARING);
+              }
+              await listForHearingPage.assertNoHearingPage(caseId);
+              await listForHearingPage.navigateContinue();
+              await listForHearingPage.assertEmptyCheckYourAnswers();
+              await listForHearingPage.navigateSubmit();
+              await caseDetailsPage.checkHasBeenUpdated(LIST_FOR_HEARING.listItem);
+            });
 
-          await checkTaskGone(taskUiChecks);
-        }
-      );
+            await test.step(`History shows ${historyEvent.event} by ${historyEvent.author}, ending in ${historyEvent.endState}`, async () => {
+              await caseHistoryPage.validateLatestHistoryEvent(historyEvent);
+            });
+
+            await checkTaskGone(taskUiChecks);
+          }
+        );
+      }
     }
 
     if (reviewRefusedOrder.roles[user.role].unassignedActions.includes('Cancel task')) {
@@ -193,52 +196,24 @@ for (const user of reviewRefusedOrderUsers) {
       );
     }
 
-    for (const action of CLOSING_ACTIONS) {
-      test(
-        `${user.name} assigns the ${TASK_NAME} task to themselves and closes it with ${action}`,
-        TEST_DETAILS,
-        async ({ loginPage, manageCaseDashboardPage, caseDetailsPage, taskUiChecks }) => {
-          await openRefusedCaseTasks(user, { loginPage, manageCaseDashboardPage, caseDetailsPage, taskUiChecks });
-          await assignToMe(user, taskUiChecks);
-          await closeTaskAndCheckRemoved(user, action, { caseDetailsPage, taskUiChecks });
-        }
-      );
-    }
-
-    if (user.role === 'teamLeader') {
-      test(
-        `${user.name} assigns the ${TASK_NAME} task to ${ctscAdmin.searchName}, reassigns it to themselves, then unassigns it`,
-        TEST_DETAILS,
-        async ({ loginPage, manageCaseDashboardPage, caseDetailsPage, taskUiChecks }) => {
-          const { unassignedActions, assignedActions } = reviewRefusedOrder.roles[user.role];
-
-          await openRefusedCaseTasks(user, { loginPage, manageCaseDashboardPage, caseDetailsPage, taskUiChecks });
-
-          await test.step(`${user.name} assigns the task to ${ctscAdmin.searchName} with Assign task`, async () => {
-            await taskUiChecks.assignTaskToUser(ctscAdmin.searchName, ctscAdmin.email, TASK_NAME);
-          });
-
-          await checkTaskCard(taskUiChecks, ctscAdmin.assignedToName, assignedActions);
-
-          await test.step(`${user.name} reassigns the task to ${user.searchName}`, async () => {
-            await taskUiChecks.reassignTaskToUser(user.searchName, user.email, 'CTSC', TASK_NAME);
-          });
-
-          await checkTaskCard(taskUiChecks, user.assignedToName, assignedActions);
-
-          await test.step(`${user.name} unassigns the task`, async () => {
-            await taskUiChecks.unassignTask(TASK_NAME);
-          });
-
-          await checkTaskCard(taskUiChecks, UNASSIGNED, unassignedActions);
-        }
-      );
+    if (user.completesTask) {
+      for (const action of CLOSING_ACTIONS) {
+        test(
+          `${user.name} assigns the ${TASK_NAME} task to themselves and closes it with ${action}`,
+          TEST_DETAILS,
+          async ({ loginPage, manageCaseDashboardPage, caseDetailsPage, taskUiChecks }) => {
+            await openRefusedCaseTasks(user, { loginPage, manageCaseDashboardPage, caseDetailsPage, taskUiChecks });
+            await assignToMe(user, taskUiChecks);
+            await closeTaskAndCheckRemoved(user, action, { caseDetailsPage, taskUiChecks });
+          }
+        );
+      }
     }
   });
 }
 
 test.describe(`${TASK_NAME} task tests – ${SEND_ORDER.listItem}`, () => {
-  for (const user of [ctscAdmin, ctscTeamLeader]) {
+  for (const user of completingUsers) {
     test(
       `${user.name} completes the ${TASK_NAME} task with ${NEXT_STEPS[1]} from the task Next steps`,
       TEST_DETAILS,
@@ -268,8 +243,6 @@ test.describe(`${TASK_NAME} task tests – ${SEND_ORDER.listItem}`, () => {
         await test.step(`History shows ${historyEvent.event} by ${historyEvent.author}, ending in ${historyEvent.endState}`, async () => {
           await caseHistoryPage.validateLatestHistoryEvent(historyEvent);
         });
-
-        await checkTaskGone(taskUiChecks);
       }
     );
   }

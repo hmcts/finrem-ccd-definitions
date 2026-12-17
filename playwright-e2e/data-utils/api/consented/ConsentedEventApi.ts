@@ -4,7 +4,7 @@ import { ConsentedEvents, CaseType, PayloadPath } from '../../../config/case-dat
 import { DateHelper } from '../../DateHelper';
 import { envTestData } from '../../test_data/EnvTestDataConfig';
 import { DocumentClient } from '../DocumentClient';
-import type { ReplacementAction } from '../../../types/replacement-action';
+import type {ReplacementAction} from '../../../types/replacement-action.ts';
 
 export class ConsentedEventApi {
 
@@ -178,13 +178,12 @@ export class ConsentedEventApi {
 
   /**
    * Takes a refused case (Consent Order Not Approved) back to the judge:
-   * Send Order, the solicitor's Respond To Order, then Assign To Judge, which
-   * creates the Review Application task again (the re-review).
+   * the solicitor's Respond To Order, then Assign To Judge, which creates the
+   * Review Application task again (the re-review).
+   * Expects the case in awaitingResponse: the refusal callback moves it there
+   * directly, so Send Order (orderMade only) is not part of this flow.
    */
   static async returnRefusedOrderToJudge(caseId: string): Promise<void> {
-    await this.updateCaseWorkerSteps(caseId, [
-      { event: ConsentedEvents.sendRefusedOrder.ccdCallback }
-    ]);
     await this.solicitorRespondToOrder(caseId);
     await this.updateCaseWorkerSteps(caseId, [
       {
@@ -192,5 +191,36 @@ export class ConsentedEventApi {
         payload: PayloadPath.Consented.assignToJudgeFromRespondToOrder
       }
     ]);
+  }
+
+  static async caseworkerUploadApprovedOrder(caseId: string) {
+    const pensionDocumentReplacements: ReplacementAction[] = [
+      { action: 'replace', key: 'natureOfApplication2[1]', value: 'Pension Sharing Order' },
+      { action: 'insert', key: 'pensionCollection[0].value.typeOfDocument', value: 'Form P1' },
+      {
+        action: 'insert',
+        key: 'pensionCollection[0].value.uploadedDocument.document_url',
+        value: envTestData.DOCUMENT_URL
+      },
+      {
+        action: 'insert',
+        key: 'pensionCollection[0].value.uploadedDocument.document_binary_url',
+        value: envTestData.DOCUMENT_BINARY_URL
+      },
+      { action: 'insert', key: 'pensionCollection[0].value.uploadedDocument.document_filename', value: 'form-p1.pdf' },
+      { action: 'insert', key: 'orderDirectionDate', value: DateHelper.getCurrentDate() }
+    ];
+
+    await ccdApi.updateCaseInCcd(
+      config.ctsc_admin.email,
+      config.ctsc_admin.password,
+      caseId,
+      CaseType.Consented,
+      ConsentedEvents.uploadApprovedOrder.ccdCallback,
+      PayloadPath.Consented.uploadApprovedOrder,
+      pensionDocumentReplacements,
+      undefined,
+      true
+    );
   }
 }

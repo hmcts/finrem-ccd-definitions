@@ -6,6 +6,11 @@ import {
 
 export type WorkAllocationTab = 'All work' | 'My work';
 
+export interface WorkAllocationSearchOptions {
+  // Search backwards from the last page. Quicker for low priority tasks, which are listed last.
+  readonly fromLastPage?: boolean;
+}
+
 export interface WorkAllocationTaskIdentity {
   readonly caseId: string | number;
   readonly taskName: string;
@@ -102,13 +107,24 @@ export class WorkAllocationTabsPage {
 
   async findTask(
     tabName: WorkAllocationTab,
-    identity: WorkAllocationTaskIdentity
+    identity: WorkAllocationTaskIdentity,
+    { fromLastPage = false }: WorkAllocationSearchOptions = {}
   ): Promise<WorkAllocationTask> {
     const tab = this.getTab(tabName);
 
     await expect(tab).toBeVisible();
+    // Clicking the tab we're already on (e.g. My work straight after sign-in)
+    // sends no new task list request, so reload the page instead.
+    const tabPath = await tab.getAttribute('href');
+    const alreadyOnTab = tabPath !== null
+      && new URL(this.page.url()).pathname === new URL(tabPath, this.page.url()).pathname;
     const taskListLoaded = this.waitForTaskList();
-    await tab.click();
+
+    if (alreadyOnTab) {
+      await this.page.reload({ waitUntil: 'domcontentloaded' });
+    } else {
+      await tab.click();
+    }
     await taskListLoaded;
 
     const taskLink = this.getTaskLink(identity);
@@ -116,7 +132,7 @@ export class WorkAllocationTabsPage {
 
     for (let attempt = 1; attempt <= strategy.refreshAttempts; attempt++) {
       const found = strategy.paginated
-        ? await this.findAcrossPages(taskLink)
+        ? await this.findAcrossPages(taskLink, fromLastPage)
         : await this.findOnCurrentPage(taskLink);
 
       if (found) {
@@ -183,21 +199,40 @@ export class WorkAllocationTabsPage {
     }
   }
 
-  private async findAcrossPages(taskLink: Locator): Promise<boolean> {
-    await this.goToFirstPage();
+  private async goToLastPage(): Promise<void> {
+    await expect(this.page.locator('table tbody tr').first()).toBeVisible();
+
+    const lastPage = this.page
+      .locator('.ngx-pagination li:not(.pagination-previous, .pagination-next, .small-screen, .ellipsis)')
+      .last();
+
+    if (await lastPage.isVisible()) {
+      await lastPage.locator('a').click();
+      await expect(lastPage).toHaveClass(/current/);
+    }
+  }
+
+  private async findAcrossPages(taskLink: Locator, fromLastPage: boolean): Promise<boolean> {
+    if (fromLastPage) {
+      await this.goToLastPage();
+    } else {
+      await this.goToFirstPage();
+    }
+
+    const followingPage = this.page.locator(
+      fromLastPage ? 'a[aria-label="Previous page"]' : '[aria-label="Next page"]'
+    );
 
     while (true) {
       if (await this.findOnCurrentPage(taskLink)) {
         return true;
       }
 
-      const nextPage = this.page.locator('[aria-label="Next page"]');
-
-      if (!await nextPage.isVisible()) {
+      if (!await followingPage.isVisible()) {
         return false;
       }
 
-      await nextPage.click();
+      await followingPage.click();
       await this.page.waitForLoadState('domcontentloaded');
     }
   }

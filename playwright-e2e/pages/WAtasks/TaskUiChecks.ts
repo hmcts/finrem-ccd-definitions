@@ -6,11 +6,14 @@ import {
 } from './TaskTypes.ts';
 import {
   WorkAllocationTabsPage,
+  type WorkAllocationSearchOptions,
   type WorkAllocationTab
 } from './WorkAllocationTabsPage.ts';
 
 const DEFAULT_REFRESH_ATTEMPTS = 12;
 const DEFAULT_REFRESH_INTERVAL = 5_000;
+const TASK_VISIBLE_TIMEOUT = 3_000;
+const TASK_VISIBLE_ATTEMPTS = 20;
 const TASK_LIST_RESPONSE_TIMEOUT = 5 * 60 * 1000;
 
 export class TaskUiChecks {
@@ -23,7 +26,8 @@ export class TaskUiChecks {
 
   public constructor(page: Page) {
     this.page = page;
-    this.tasksTab = page.getByRole('tab', { name: 'Tasks', exact: true });
+    // Matches on the visible text: ExUI adds a keyboard hint to the first tab's accessible name.
+    this.tasksTab = page.getByRole('tab').filter({ hasText: /^Tasks$/ });
     this.activeTasksHeading = page.getByRole('heading', { name: 'Active tasks', exact: true });
     this.workAllocationPage = new WorkAllocationTabsPage(page);
     this.callbackError = page.getByRole('group', { name: 'The callback data failed validation' });
@@ -59,6 +63,7 @@ export class TaskUiChecks {
   /**
    * Asserts the expected actions are shown. By default every other action must be
    * hidden; pass checkOthersHidden: false to only check the expected ones.
+   * Actions in notChecked are skipped entirely (neither visible nor hidden is asserted).
    */
   async assertOnlyManagementActions(
     actions: readonly TaskManagementAction[],
@@ -129,13 +134,6 @@ export class TaskUiChecks {
     await this.chooseTaskUser('Reassign task', 'Reassign', userName, userEmail, roleType, taskName);
   }
 
-  async assertPersonNotAuthorised(): Promise<void> {
-    await expect(this.page.getByRole('heading', {
-      name: 'The person you selected is not authorised to perform this task. Select back to search again.',
-      exact: true
-    })).toBeVisible();
-  }
-
   async assertTaskNotVisible(
     taskName: string,
     refreshAttempts: number = DEFAULT_REFRESH_ATTEMPTS
@@ -197,9 +195,10 @@ export class TaskUiChecks {
   async assertTaskVisibleInWorkAllocationTab(
     taskName: string,
     tabName: WorkAllocationTab,
-    caseId: string | number
+    caseId: string | number,
+    options: WorkAllocationSearchOptions = {}
   ): Promise<void> {
-    await this.workAllocationPage.findTask(tabName, { taskName, caseId });
+    await this.workAllocationPage.findTask(tabName, { taskName, caseId }, options);
   }
 
   async assertTaskAndActionsInWorkAllocationTab(
@@ -282,10 +281,10 @@ export class TaskUiChecks {
     await this.waitForTaskVisibility(taskName, true);
     await this.assignTaskToMe();
     if (action === 'Mark as done') {
-      await this.markTaskAsDone();
+      await this.markTaskAsDone(taskName);
     }
     else if (action === 'Cancel task') {
-      await this.cancelTask();
+      await this.cancelTask(taskName);
     }
     await this.assertTaskNotVisible(taskName);
   }
@@ -293,15 +292,27 @@ export class TaskUiChecks {
   async submitTask(taskName: TaskName, completionEventName: TaskCompletionEventName): Promise<void> {
     // TODO: add check for more pages
     await this.waitForTaskVisibility(taskName, true);
-    await this.assignTaskToMe();
-    await this.submitEventFromTask(completionEventName);
+    await this.assignTaskToMe(taskName);
+    await this.selectTaskNextStep(completionEventName);
+    await this.selectButton('Continue');
+    await this.selectButton('Submit');
+    await this.page.waitForURL((url) => {
+      return !url.pathname.includes('/trigger/');
+    });
+    await expect(this.tasksTab).toBeVisible();
     await this.assertTaskNotVisible(taskName);
   }
 
   // Runs a task's Next steps event that has no input pages, only Submit.
-  async submitEventFromTask(eventName: string): Promise<void> {
+  // Waits for Manage Case to leave the event page (/trigger/) and show the
+  // case tabs again, so a following reload doesn't reopen the event.
+  async submitEventFromTask(taskName: TaskName, eventName: string): Promise<void> {
     await this.selectTaskNextStep(eventName);
     await this.selectButton('Submit');
+    await this.page.waitForURL((url) => {
+      return !url.pathname.includes('/trigger/');
+    });
+    await expect(this.tasksTab).toBeVisible();
   }
 
   private async selectButton(buttonName: string): Promise<void> {
@@ -312,10 +323,19 @@ export class TaskUiChecks {
     await button.click({ force: true });
   }
 
+  private async appearsWithin(locator: Locator, timeout: number): Promise<boolean> {
+    try {
+      await locator.waitFor({ state: 'visible', timeout });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   private async waitForTaskVisibility(
     taskName: string,
     shouldBeVisible: boolean,
-    refreshAttempts: number = DEFAULT_REFRESH_ATTEMPTS
+    refreshAttempts: number = TASK_VISIBLE_ATTEMPTS
   ): Promise<void> {
     const taskLocator = this.getTaskLocator(taskName);
 
@@ -323,7 +343,7 @@ export class TaskUiChecks {
       if (shouldBeVisible) {
         await this.navigateToTasks();
 
-        if (await taskLocator.isVisible()) {
+        if (await this.appearsWithin(taskLocator, TASK_VISIBLE_TIMEOUT)) {
           return;
         }
       } else if (!await this.isTaskInTaskList(taskName)) {
@@ -331,10 +351,10 @@ export class TaskUiChecks {
       }
 
       if (attempt < refreshAttempts) {
-        await this.page.waitForTimeout(DEFAULT_REFRESH_INTERVAL);
-
         if (shouldBeVisible) {
           await this.page.reload({ waitUntil: 'domcontentloaded' });
+        } else {
+          await this.page.waitForTimeout(DEFAULT_REFRESH_INTERVAL);
         }
       }
     }

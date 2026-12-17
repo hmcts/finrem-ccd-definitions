@@ -26,8 +26,8 @@ test(
     await test.step('Judge approves application', async () => {
       await manageCaseDashboardPage.visit();
       await loginPage.loginWaitForPath(
-        config.judge.email,
-        config.judge.password,
+        config.waJudges.lopez.email,
+        config.waJudges.lopez.password,
         config.manageCaseBaseURL,
         config.loginPaths.cases
       );
@@ -93,8 +93,8 @@ test(
       await manageCaseDashboardPage.visit();
 
       await loginPage.loginWaitForPath(
-        config.judge.email,
-        config.judge.password,
+        config.waJudges.lopez.email,
+        config.waJudges.lopez.password,
         config.manageCaseBaseURL,
         config.loginPaths.cases
       );

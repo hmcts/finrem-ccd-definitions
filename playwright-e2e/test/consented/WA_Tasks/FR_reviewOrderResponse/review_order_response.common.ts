@@ -36,6 +36,7 @@ export interface ReviewOrderResponseUser {
   readonly password: string;
   readonly historyAuthor: string;
   readonly checksAllWork: boolean;
+  readonly completesTask: boolean;
   readonly role: keyof typeof reviewOrderResponse.roles;
 }
 
@@ -227,6 +228,10 @@ export const describeReviewOrderResponseTests = (user: ReviewOrderResponseUser):
       }
     );
 
+    if (!user.completesTask) {
+      return;
+    }
+
     for (const { event, nextStep, expectedState } of completionEvents) {
       for (const route of COMPLETION_ROUTES) {
         const eventName = route === 'task Next steps' ? nextStep : event.listItem;
@@ -299,7 +304,10 @@ export const describeReviewOrderResponseManageTaskTests = (
 ): void => {
   const { unassignedActions, assignedActions } = reviewOrderResponse.roles[user.role];
   const { assignTask } = user;
-  const assignRoutes = assignTask ? ['Assign to me', 'Assign task'] as const : ['Assign to me'] as const;
+  const firstAssignee: TaskAssignee = assignTask ? assignTask.assignee : user;
+  const assignTitle = assignTask
+    ? `assigns the task to ${firstAssignee.searchName} with Assign task`
+    : 'assigns the task to themselves';
 
   describeWithNewCasePerTest(`${TASK_NAME} task manage actions – ${user.name}`, (caseId) => {
     if (unassignedActions.includes('Cancel task')) {
@@ -314,57 +322,48 @@ export const describeReviewOrderResponseManageTaskTests = (
       );
     }
 
-    for (const route of assignRoutes) {
-      const assignsToOtherUser = route === 'Assign task' && assignTask !== undefined;
-      const firstAssignee: TaskAssignee = assignsToOtherUser ? assignTask.assignee : user;
-      const reassignee: TaskAssignee = assignsToOtherUser || !assignTask ? user : assignTask.assignee;
-      const routeTitle = assignsToOtherUser
-        ? `assigns the task to ${firstAssignee.searchName} with Assign task`
-        : 'assigns the task to themselves';
+    for (const action of user.manageActions) {
+      const actionTitle = action === 'Reassign task'
+        ? `reassigns it to ${user.searchName}, then unassigns it`
+        : `closes it with ${action}`;
 
-      for (const action of user.manageActions) {
-        const actionTitle = action === 'Reassign task'
-          ? `reassigns it to ${reassignee.searchName}, then unassigns it`
-          : `closes it with ${action}`;
+      test(
+        `${user.name} ${assignTitle} and ${actionTitle}`,
+        TEST_DETAILS,
+        async ({ loginPage, manageCaseDashboardPage, caseHistoryPage, taskUiChecks }) => {
+          await loginAndOpenCase(user, caseId(), { loginPage, manageCaseDashboardPage });
+          await checkTaskCard(taskUiChecks, UNASSIGNED, unassignedActions, 'The task is shown');
 
-        test(
-          `${user.name} ${routeTitle} and ${actionTitle}`,
-          TEST_DETAILS,
-          async ({ loginPage, manageCaseDashboardPage, caseHistoryPage, taskUiChecks }) => {
-            await loginAndOpenCase(user, caseId(), { loginPage, manageCaseDashboardPage });
-            await checkTaskCard(taskUiChecks, UNASSIGNED, unassignedActions, 'The task is shown');
-
-            if (assignsToOtherUser) {
-              await test.step(`${user.name} assigns the task to ${firstAssignee.searchName}`, async () => {
-                await taskUiChecks.assignTaskToUser(firstAssignee.searchName, firstAssignee.email, TASK_NAME);
-              });
-            } else {
-              await test.step(`${user.name} clicks Assign to me`, async () => {
-                await taskUiChecks.assignTaskToMe(TASK_NAME);
-              });
-            }
-
-            await checkTaskCard(taskUiChecks, firstAssignee.assignedToName, assignedActions, 'The task is assigned');
-
-            if (action !== 'Reassign task') {
-              await closeTaskAndCheckRemoved(user, action, { taskUiChecks, caseHistoryPage });
-              return;
-            }
-
-            await test.step(`${user.name} reassigns the task to ${reassignee.searchName}`, async () => {
-              await taskUiChecks.reassignTaskToUser(reassignee.searchName, reassignee.email, 'CTSC', TASK_NAME);
+          if (assignTask) {
+            await test.step(`${user.name} assigns the task to ${firstAssignee.searchName}`, async () => {
+              await taskUiChecks.assignTaskToUser(firstAssignee.searchName, firstAssignee.email, TASK_NAME);
             });
-
-            await checkTaskCard(taskUiChecks, reassignee.assignedToName, assignedActions, 'The task is reassigned');
-
-            await test.step(`${user.name} unassigns the task`, async () => {
-              await taskUiChecks.unassignTask(TASK_NAME);
+          } else {
+            await test.step(`${user.name} clicks Assign to me`, async () => {
+              await taskUiChecks.assignTaskToMe(TASK_NAME);
             });
-
-            await checkTaskCard(taskUiChecks, UNASSIGNED, unassignedActions, 'The task is unassigned again');
           }
-        );
-      }
+
+          await checkTaskCard(taskUiChecks, firstAssignee.assignedToName, assignedActions, 'The task is assigned');
+
+          if (action !== 'Reassign task') {
+            await closeTaskAndCheckRemoved(user, action, { taskUiChecks, caseHistoryPage });
+            return;
+          }
+
+          await test.step(`${user.name} reassigns the task to ${user.searchName}`, async () => {
+            await taskUiChecks.reassignTaskToUser(user.searchName, user.email, 'CTSC', TASK_NAME);
+          });
+
+          await checkTaskCard(taskUiChecks, user.assignedToName, assignedActions, 'The task is reassigned');
+
+          await test.step(`${user.name} unassigns the task`, async () => {
+            await taskUiChecks.unassignTask(TASK_NAME);
+          });
+
+          await checkTaskCard(taskUiChecks, UNASSIGNED, unassignedActions, 'The task is unassigned again');
+        }
+      );
     }
   });
 };
