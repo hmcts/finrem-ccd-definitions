@@ -24,7 +24,6 @@ export class ContestedEventApi {
   }[]
   ): Promise<any> {
     let response;
-
     for (const step of steps) {
       const caseDocument = step.uniqueDocument
         ? await new DocumentClient(
@@ -44,7 +43,6 @@ export class ContestedEventApi {
         caseDocument
       );
     }
-
     return response;
   }
 
