@@ -41,8 +41,12 @@ def nonProdFinremSecrets = [
         secret('password-solicitor', 'PASSWORD_SOLICITOR'),
         secret('username-caseworker', 'USERNAME_CASEWORKER'),
         secret('password-caseworker', 'PASSWORD_CASEWORKER'),
-        secret('fr-judge-username','USERNAME_JUDGE'),
+        secret('fr-judge-username', 'USERNAME_JUDGE'),
         secret('fr-judge-password', 'PASSWORD_JUDGE'),
+        secret('fr-judge-id', 'PLAYWRIGHT_JUDGE_ID'),
+        secret('fr-wa-judge-username', 'WA_JUDGE_LOPEZ_USERNAME'),
+        secret('fr-wa-judge-password', 'WA_JUDGE_PASSWORD'),
+        secret('fr-wa-judge-id', 'WA_JUDGE_ID'),
         secret('idam-client-secret', 'IDAM_CLIENT_SECRET'),
         secret('ccd-submission-s2s-auth-secret', 'CCD_SUBMIT_S2S_SECRET'),
         secret('finrem-doc-s2s-auth-secret', 'FINREM_DOC_GEN_SERVICE_S2S_KEY'),
@@ -102,7 +106,13 @@ def perftestAndITHCAllowedSecrets = nonProdFinremSecrets.findAll { vaultSecret -
 }
 
 def demoFinremSecrets = nonProdFinremSecrets.collect { vaultSecret ->
-    if (vaultSecret.envVariable in ['PLAYWRIGHT_APPLICANT_SOLICITOR_ID', 'PLAYWRIGHT_RESPONDENT_SOLICITOR_ID']) {
+    if (vaultSecret.envVariable in [
+            'PLAYWRIGHT_APPLICANT_SOLICITOR_ID',
+            'PLAYWRIGHT_RESPONDENT_SOLICITOR_ID',
+            'PLAYWRIGHT_JUDGE_ID',
+            'WA_JUDGE_PASSWORD',
+            'WA_JUDGE_ID'
+    ]) {
         return vaultSecret + [envVariable: "${vaultSecret.envVariable}_DEMO"]
     }
     return vaultSecret
@@ -126,6 +136,9 @@ def secrets = [
                 secret('role-assignment-service-IDAM-CLIENT-SECRET', 'ROLE_ASSIGNMENT_IDAM_CLIENT_SECRET'),
                 secret('role-assignment-service-IDAM-ADMIN-SECRET', 'ROLE_ASSIGNMENT_IDAM_ADMIN_PASSWORD'),
                 secret('role-assignment-service-LD-SDK-KEY', 'LD_SDK_AM_KEY')
+        ],
+        'camunda-${env}' : [
+                secret('s2s-secret-camunda-bpm', 'S2S_SECRET_CAMUNDA_BPM')
         ],
         'wa-${env}'      : [
                 secret('wa-system-username', 'WA_SYSTEM_USERNAME'),
@@ -177,27 +190,14 @@ def getWaTaskConfigPrNumber() {
 
 def setPreviewEnvVars() {
   def githubApi = new GithubAPI(this)
-  env.ENABLE_WA = false
-  env.ENABLE_GS = false
 
-  if (githubApi.checkForLabel(env.BRANCH_NAME, 'pr-values:wa')) {
-    env.ENABLE_WA = true
-  }
-  if (githubApi.checkForLabel(env.BRANCH_NAME, 'pr-values:gs')) {
-    env.ENABLE_GS = true
+  if (githubApi.checkForLabel(env.BRANCH_NAME, 'disable-wa')) {
+    env.ENABLE_WA = false
   }
 }
 
 def getPreviewDefinitionExclusions() {
   def exclusions = ['*-prod.json']
-
-  if (!env.ENABLE_GS?.toBoolean()) {
-    exclusions << '*-gs-nonprod.json'
-  }
-
-  if (!env.ENABLE_WA?.toBoolean()) {
-    exclusions << '*-wa-nonprod.json'
-  }
 
   return exclusions.join(',')
 }
@@ -251,10 +251,12 @@ def setPlaywrightIdamEnv() {
 }
 
 // Configure branches to sync with master branch
-def branchesToSync = ['demo', 'perftest']
+def branchesToSync = ['ithc']
 properties([
     copyArtifactPermission('*'),
 ])
+
+env.ENABLE_WA = true
 withPipeline("nodejs", product, component) {
   env.FUNCTIONAL_TESTS_WORKERS = 1
 
@@ -274,11 +276,9 @@ withPipeline("nodejs", product, component) {
   }
   afterSuccess('akschartsinstall') {
     onPR {
-      if (env.ENABLE_WA?.toBoolean() || env.ENABLE_GS?.toBoolean()) {
+      if (env.ENABLE_WA?.toBoolean()) {
         setCommonWaPreviewEnvVars()
         setupWaPreviewRoleAssignments()
-      }
-      if (env.ENABLE_WA?.toBoolean()) {
         println """After akschartsinstall upload DMN and BPMN diagrams and setup WA org mappings using ${env.ORG_ROLE_MAPPING_URL}""".stripIndent()
         sh 'chmod -R +x ./bin'
         uploadWaPreviewDmnDefinitions()
@@ -308,20 +308,10 @@ withPipeline("nodejs", product, component) {
       env.EXCLUDE = getPreviewDefinitionExclusions()
       stageWithAgent('Generate Financial Remedy Consented Case config', product) {
         yarnBuilder.yarn("generate-excel-preview-consented")
-        yarnBuilder.yarn("generate-excel-preview-wa-consented")
-        if (env.ENABLE_GS?.toBoolean()) {
-          yarnBuilder.yarn("generate-excel-preview-gs-consented")
-        }
       }
       stageWithAgent('Generate Financial Remedy Contested Case config', product) {
         yarnBuilder.yarn("generate-excel-preview-contested")
-        if (env.ENABLE_WA?.toBoolean()) {
-            yarnBuilder.yarn("copy-preview-xlxs-to-resources-wa")
-        } else if (env.ENABLE_GS?.toBoolean()) {
-            yarnBuilder.yarn("copy-preview-xlxs-to-resources-gs")
-        } else {
-            yarnBuilder.yarn("copy-preview-xlxs-to-resources")
-        }
+        yarnBuilder.yarn("copy-preview-xlxs-to-resources")
       }
 
       env.CCD_ADMIN_URL = "https://admin-web-finrem-ccd-definitions-pr-${CHANGE_ID}.preview.platform.hmcts.net"
@@ -428,7 +418,6 @@ withPipeline("nodejs", product, component) {
     env.PLAYWRIGHT_OUTPUT_DIR = 'test-results-smoke-preview'
     env.PLAYWRIGHT_HTML_REPORT_DIR = 'playwright-report-smoke-preview'
     sh 'yarn playwright install'
-    sh 'AZURE_CONFIG_DIR=/opt/jenkins/.azure-nonprod ./create_idam_id_scripts/run_jobs.sh'
 }
 
 before('smoketest:aat') {
@@ -436,11 +425,10 @@ before('smoketest:aat') {
   env.PLAYWRIGHT_OUTPUT_DIR = 'test-results-smoke-aat'
   env.PLAYWRIGHT_HTML_REPORT_DIR = 'playwright-report-smoke-aat'
   sh 'yarn playwright install'
-  sh 'AZURE_CONFIG_DIR=/opt/jenkins/.azure-nonprod ./create_idam_id_scripts/run_jobs.sh'
 }
 
   before('functionalTest:preview') {
-    // Use the test accounts provisioned by create_idam_id_scripts/run_jobs.sh.
+    // Use the test accounts provisioned by create_idam_id_scripts/run_jobs.sh (run by the nightly build only).
     def staffUsers = readJSON file: 'create_idam_id_scripts/caseworker_request.json'
     def admin = staffUsers.find { it.payload.user.email == 'fr_ctscadmin11@justice.gov.uk' }
     def teamLeader = staffUsers.find { it.payload.user.email == 'fr_ctscteamleader11@justice.gov.uk' }
@@ -448,6 +436,12 @@ before('smoketest:aat') {
     env.CTSC_ADMIN_USERNAME = admin.payload.user.email
     env.CTSC_TEAMLEADER_USERNAME = teamLeader.payload.user.email
     env.STAFF_FR_PASSWORD = admin.password
+    // WA judges from create_idam_id_scripts/judiciary_request.json; the nightly run of run_jobs.sh sets their password.
+    env.WA_JUDGE_AMANDA_LOVE_USERNAME = 'HHJ.Amanda.Love@ejudiciary.net'
+    env.WA_JUDGE_LOPEZ_USERNAME = 'MrJustice.Lopez@ejudiciary.net'
+    env.WA_JUDGE_KAREN_HOWARD_USERNAME = 'DJ.Karen.Howard@ejudiciary.net'
+    env.WA_JUDGE_BETTY_MATTHEWS_USERNAME = 'HHJ.Betty.Matthews@ejudiciary.net'
+    env.WA_JUDGE_PASSWORD = 'Hmcts1234'
     env.PLAYWRIGHT_HTML_OUTPUT_DIR = 'functional-output'
     sh 'yarn playwright install'
   }

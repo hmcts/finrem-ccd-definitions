@@ -11,6 +11,20 @@ const SOLICITOR_ROLES = [
   'caseworker-divorce-solicitor',
 ];
 
+const JUDGE_ROLES = [
+  'caseworker-divorce-financialremedy-judiciary',
+  'caseworker-divorce-courtadmin-la',
+  'caseworker',
+  'case-allocator',
+  'task-supervisor',
+  'caseworker-divorce-financialremedy',
+  'leadership-judge',
+  'hmcts-judiciary',
+  'caseworker-divorce-judge',
+  'caseworker-divorce',
+  'caseworker-divorce-courtadmin',
+];
+
 function requireEnv(name: string): string {
   const value = process.env[name]?.trim();
 
@@ -54,9 +68,9 @@ function configureIdamUrls(): string {
   return env;
 }
 
-type SolicitorParty = 'applicant' | 'respondent';
+type SolicitorParty = 'applicant' | 'respondent' | 'judge' | 'waJudge';
 
-function getSolicitorName(
+function getPartyName(
   party: SolicitorParty,
 ): { forename: string; surname: string } {
   const isDemo = getIdamEnvironment() === 'demo';
@@ -67,9 +81,19 @@ function getSolicitorName(
       : { forename: 'APP', surname: 'APP' };
   }
 
-  return isDemo
-    ? { forename: 'Junior', surname: 'Dude' }
-    : { forename: 'RESPONDENT', surname: 'RESPONDENT' };
+  if (party === 'respondent') {
+    return isDemo
+      ? { forename: 'Junior', surname: 'Dude' }
+      : { forename: 'RESPONDENT', surname: 'RESPONDENT' };
+  }
+
+  if (party === 'judge') {
+    return isDemo
+      ? { forename: 'peter', surname: 'fr' }
+      : { forename: 'Peter', surname: 'Chapman' };
+  }
+
+  return { forename: 'Mario', surname: 'Lopez' };
 }
 
 function getApplicantSolicitorId(): string {
@@ -84,21 +108,47 @@ function getRespondentSolicitorId(): string {
     : requireEnv('PLAYWRIGHT_RESPONDENT_SOLICITOR_ID');
 }
 
+function getJudgeId(): string {
+  return getIdamEnvironment() === 'demo'
+    ? requireEnv('PLAYWRIGHT_JUDGE_ID_DEMO')
+    : requireEnv('PLAYWRIGHT_JUDGE_ID');
+}
+
+function getWaJudgeId(): string {
+  return getIdamEnvironment() === 'demo'
+    ? requireEnv('WA_JUDGE_ID_DEMO')
+    : requireEnv('WA_JUDGE_ID');
+}
+
 function getUsers() {
   return [
     {
       id: getApplicantSolicitorId(),
       email: config.applicant_solicitor.email,
       password: config.applicant_solicitor.password,
-      ...getSolicitorName('applicant'),
+      ...getPartyName('applicant'),
       roleNames: SOLICITOR_ROLES,
     },
     {
       id: getRespondentSolicitorId(),
       email: config.respondent_solicitor.email,
       password: config.respondent_solicitor.password,
-      ...getSolicitorName('respondent'),
+      ...getPartyName('respondent'),
       roleNames: SOLICITOR_ROLES,
+    },
+    {
+      id: getJudgeId(),
+      email: config.judge.email,
+      password: config.judge.password,
+      ...getPartyName('judge'),
+      roleNames: JUDGE_ROLES,
+    },
+    {
+      id: getWaJudgeId(),
+      email: config.waJudges.lopez.email,
+      password: config.waJudges.lopez.password,
+      ...getPartyName('waJudge'),
+      roleNames: JUDGE_ROLES,
     },
   ];
 }
@@ -134,6 +184,28 @@ async function idamUserExists(
   );
 }
 
+function isUsernameAlreadyExists(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+
+  return message.includes('(Status Code: 409)') && message.includes('USERNAME_ALREADY_EXISTS');
+}
+
+async function logExistingUser(
+  idamUtils: IdamUtils,
+  bearerToken: string,
+  email: string,
+): Promise<void> {
+  try {
+    const existing = await idamUtils.getUserInfo({ bearerToken, email });
+    console.warn(
+      `  Existing IDAM id: ${existing.id}; roles: ${(existing.roleNames ?? []).join(', ') || '(none)'}`,
+    );
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.warn(`  Could not look up existing IDAM user ${email}: ${message}`);
+  }
+}
+
 export async function setupTestUsers(): Promise<void> {
   const idamEnv = configureIdamUrls();
   console.log(`IDAM environment: ${idamEnv}`);
@@ -156,19 +228,35 @@ export async function setupTestUsers(): Promise<void> {
         continue;
       }
 
-      const createdUser = await idamUtils.createUser({
-        bearerToken,
-        password: user.password,
-        user: {
-          id: user.id,
-          email: user.email,
-          forename: user.forename,
-          surname: user.surname,
-          roleNames: user.roleNames,
-        },
-      });
+      try {
+        const createdUser = await idamUtils.createUser({
+          bearerToken,
+          password: user.password,
+          user: {
+            id: user.id,
+            email: user.email,
+            forename: user.forename,
+            surname: user.surname,
+            roleNames: user.roleNames,
+          },
+        });
 
-      console.log(`IDAM user created: ${createdUser.email} (${createdUser.id})`);
+        console.log(`IDAM user created: ${createdUser.email} (${createdUser.id})`);
+      } catch (error) {
+        // The id lookup can miss a user that already exists under a different id
+        // (e.g. AAT ids used against demo, where the same email has another id).
+        // The account is already there, so don't fail setup over it.
+        if (isUsernameAlreadyExists(error)) {
+          console.warn(
+            `IDAM user ${user.email} already exists in ${idamEnv} under a different id ` +
+              `than ${user.id}; using the existing account.`,
+          );
+          await logExistingUser(idamUtils, bearerToken, user.email);
+          continue;
+        }
+
+        throw error;
+      }
     }
 
     console.log('IDAM test user setup completed successfully.');
