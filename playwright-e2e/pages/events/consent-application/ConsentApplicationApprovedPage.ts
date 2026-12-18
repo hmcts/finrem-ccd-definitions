@@ -29,7 +29,7 @@ export class ConsentApplicationApprovedPage extends BaseJourneyPage {
 
   async assertMandatoryFields() {
     const errorMessages = [
-      'Subject to Decree Absolute/Final Order? is required',
+      'Is the consent order approved subject to decree absolute, final order, judicial separation, or nullity? is required',
       'Does a copy of this order need to be served to the pension provider? is required',
       'Select Judge is required',
       'Date of order is required'

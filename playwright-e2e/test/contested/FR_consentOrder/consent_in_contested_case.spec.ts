@@ -196,7 +196,7 @@ test.describe('Consent order in contested case', { tag: ['@ConsentInContested'] 
       await checkYourAnswersPage.assertCheckYourAnswersPage({
         tableName: 'Check your answers',
         rows: [
-          { cellItem: 'Subject to Decree Absolute/Final Order?', value: 'Yes' },
+          { cellItem: 'Is the consent order approved subject to decree absolute, final order, judicial separation, or nullity?', value: 'Yes' },
           { cellItem: 'Does a copy of this order need to be served to the pension provider?', value: 'Yes' },
           { cellItem: 'Who is responsible for sending a copy of the order to the pension provider?', value: 'The Court' },
           { cellItem: 'Select Judge', value: 'District Judge' },
@@ -210,7 +210,7 @@ test.describe('Consent order in contested case', { tag: ['@ConsentInContested'] 
         {
           tabName: 'Consent Order Process',
           tabContent: [
-            { tabItem: 'Subject to Decree Absolute/Final Order?', value: 'Yes' },
+            { tabItem: 'Is the consent order approved subject to decree absolute, final order, judicial separation, or nullity?', value: 'Yes' },
             { tabItem: 'Does a copy of this order need to be served to the pension provider?', value: 'Yes' },
             { tabItem: 'Who is responsible for sending a copy of the order to the pension provider?', value: 'The Court' },
             { tabItem: 'Select Judge', value: 'District Judge' },
@@ -462,7 +462,7 @@ test.describe('Consent order in contested case', { tag: ['@ConsentInContested'] 
       await checkYourAnswersPage.assertCheckYourAnswersPage({
         tableName: 'Check your answers',
         rows: [
-          { cellItem: 'Subject to Decree Absolute/Final Order?', value: 'Yes' },
+          { cellItem: 'Is the consent order approved subject to decree absolute, final order, judicial separation, or nullity?', value: 'Yes' },
           { cellItem: 'Does a copy of this order need to be served to the pension provider?', value: 'Yes' },
           { cellItem: 'Who is responsible for sending a copy of the order to the pension provider?', value: 'The Court' },
           { cellItem: 'Select Judge', value: 'District Judge' },
@@ -476,7 +476,7 @@ test.describe('Consent order in contested case', { tag: ['@ConsentInContested'] 
         {
           tabName: 'Consent Order Process',
           tabContent: [
-            { tabItem: 'Subject to Decree Absolute/Final Order?', value: 'Yes' },
+            { tabItem: 'Is the consent order approved subject to decree absolute, final order, judicial separation, or nullity?', value: 'Yes' },
             { tabItem: 'Does a copy of this order need to be served to the pension provider?', value: 'Yes' },
             { tabItem: 'Who is responsible for sending a copy of the order to the pension provider?', value: 'The Court' },
             { tabItem: 'Select Judge', value: 'District Judge' },
