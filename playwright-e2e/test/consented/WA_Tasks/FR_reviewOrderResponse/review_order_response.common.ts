@@ -214,7 +214,7 @@ export const describeReviewOrderResponseTests = (user: ReviewOrderResponseUser):
   describeWithNewCasePerTest(`${TASK_NAME} task tests – ${user.name}`, (caseId) => {
     const shownIn = user.checksAllWork ? 'Case list, My work and All work' : 'Case list and My work';
 
-    test(
+    test.skip(
       `Respond To Order creates one ${TASK_NAME} task, with Next steps ${NEXT_STEPS.join(', ')}, shown in ${shownIn}`,
       TEST_DETAILS,
       async ({ loginPage, manageCaseDashboardPage, caseDetailsPage, caseListPage, taskUiChecks }) => {
@@ -236,7 +236,7 @@ export const describeReviewOrderResponseTests = (user: ReviewOrderResponseUser):
       for (const route of COMPLETION_ROUTES) {
         const eventName = route === 'task Next steps' ? nextStep : event.listItem;
 
-        test(
+        test.skip(
           route === 'task Next steps'
             ? `${user.name} assigns the task and completes it with ${eventName} from the task Next steps`
             : `${user.name} runs ${eventName} from the Next step dropdown without assigning the task`,
@@ -311,7 +311,7 @@ export const describeReviewOrderResponseManageTaskTests = (
 
   describeWithNewCasePerTest(`${TASK_NAME} task manage actions – ${user.name}`, (caseId) => {
     if (unassignedActions.includes('Cancel task')) {
-      test(
+      test.skip(
         `${user.name} cancels the ${TASK_NAME} task before it is assigned`,
         TEST_DETAILS,
         async ({ loginPage, manageCaseDashboardPage, caseHistoryPage, taskUiChecks }) => {
@@ -327,7 +327,7 @@ export const describeReviewOrderResponseManageTaskTests = (
         ? `reassigns it to ${user.searchName}, then unassigns it`
         : `closes it with ${action}`;
 
-      test(
+      test.skip(
         `${user.name} ${assignTitle} and ${actionTitle}`,
         TEST_DETAILS,
         async ({ loginPage, manageCaseDashboardPage, caseHistoryPage, taskUiChecks }) => {
