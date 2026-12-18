@@ -78,7 +78,7 @@ dependencies {
     }
 
     testImplementation 'org.slf4j:slf4j-api:2.0.17'
-    testImplementation 'com.github.hmcts:befta-fw:9.2.9'
+    testImplementation 'com.github.hmcts:befta-fw:9.2.13_CCD-7762'
     testImplementation 'org.springframework:spring-web:7.0.7'
 
     testImplementation platform('org.junit:junit-bom:5.14.4')
