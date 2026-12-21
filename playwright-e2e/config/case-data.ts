@@ -297,7 +297,11 @@ export const ContestedEvents: Record<string, CaseEvent> = {
     listItem: "Remove Case Document",
     ccdCallback: "FR_removeCaseDocument"
   },
-
+  generalOrderConsent: {
+    listItem: "Create General Order (consent)",
+    ccdCallback: "FR_generalOrderConsent"
+  },
+  
   // Common events
   createFlag: CommonEvents.createFlag,
   manageFlags: CommonEvents.manageFlags,
@@ -348,11 +352,14 @@ export const PayloadPath = {
     manageIntervenersAddRespondentInt: "./playwright-e2e/resources/payload/contested/caseworker/manage-interveners/add-respondent-intervener.json",
     manageBarristerAddApplicantBarrister: "./playwright-e2e/resources/payload/contested/caseworker/manage-barristers/add-applicant-barrister.json",
     manageBarristerAddRespondentBarrister: "./playwright-e2e/resources/payload/contested/caseworker/manage-barristers/add-respondent-barrister.json",
+    consentOrderApplication: "./playwright-e2e/resources/payload/contested/caseworker/consent-order/consent-order-application.json",
     manageBarristerAddIntervenerBarrister: "./playwright-e2e/resources/payload/contested/caseworker/manage-barristers/add-intervener-barrister.json",
     agreedDraftOrderApplicant: "./playwright-e2e/resources/payload/contested/caseworker/upload-draft-orders/agreed-draft-orders-applicant.json",
     manageHearingAddHearing: "./playwright-e2e/resources/payload/contested/caseworker/manage-hearing/add-a-hearing/add-a-hearing.json",
     manageCaseDocumentsAddDoc: "./playwright-e2e/resources/payload/contested/supercaseworker/manage-case-documents-add.json",
     amendApplicationDetailsExpressEnrolled: "./playwright-e2e/resources/payload/contested/solicitor/amend-application-details/amend-application-details-express-enrolled.json",
-    amendApplicationDetailsLeaveExpress: "./playwright-e2e/resources/payload/contested/solicitor/amend-application-details/amend-application-details-leave-express.json"
+    amendApplicationDetailsLeaveExpress: "./playwright-e2e/resources/payload/contested/solicitor/amend-application-details/amend-application-details-leave-express.json",
+    generalOrderConsent: "./playwright-e2e/resources/payload/contested/caseworker/general-order-consent/general-order-consent.json",
+    respondToConsentOrder: "./playwright-e2e/resources/payload/contested/caseworker/respond-to-consent-order/respond-to-consent-order.json"
   }
 } as const;

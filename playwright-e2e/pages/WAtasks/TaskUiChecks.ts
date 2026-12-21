@@ -26,7 +26,8 @@ export class TaskUiChecks {
 
   public constructor(page: Page) {
     this.page = page;
-    this.tasksTab = page.getByRole('tab', { name: 'Tasks', exact: true });
+    // Matches on the visible text: ExUI adds a keyboard hint to the first tab's accessible name.
+    this.tasksTab = page.getByRole('tab').filter({ hasText: /^Tasks$/ });
     this.activeTasksHeading = page.getByRole('heading', { name: 'Active tasks', exact: true });
     this.workAllocationPage = new WorkAllocationTabsPage(page);
     this.callbackError = page.getByRole('group', { name: 'The callback data failed validation' });

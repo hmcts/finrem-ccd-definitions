@@ -16,11 +16,39 @@ export interface ConsentedHearingDetails {
 export class ListForHearingPage extends BaseJourneyPage {
   private readonly commonActionsHelper: CommonActionsHelper;
   private readonly hearing: Locator;
+  private readonly eventHeading: Locator;
+  private readonly hearingsSectionHeading: Locator;
+  private readonly addNewHearingButton: Locator;
+  private readonly checkYourAnswersHeading: Locator;
+  private readonly eventSummary: Locator;
+  private readonly eventDescription: Locator;
 
   public constructor(page: Page, commonActionsHelper: CommonActionsHelper) {
     super(page);
     this.commonActionsHelper = commonActionsHelper;
     this.hearing = page.locator('#listForHearings');
+    this.eventHeading = page.getByRole('heading', { level: 1, name: 'List for hearing', exact: true });
+    this.hearingsSectionHeading = page.getByRole('heading', { name: 'List for hearings', exact: true });
+    this.addNewHearingButton = page.getByRole('button', { name: 'Add new', exact: true });
+    this.checkYourAnswersHeading = page.getByRole('heading', { name: 'Check your answers', exact: true });
+    this.eventSummary = page.getByLabel('Event summary (optional)');
+    this.eventDescription = page.getByLabel('Event description (optional)');
+  }
+
+  // The first page when no hearing is added: the empty List for hearings collection.
+  async assertNoHearingPage(caseId: string): Promise<void> {
+    await expect(this.eventHeading).toBeVisible();
+    await expect(this.page.getByText(String(caseId).replace(/(\d{4})(?=\d)/g, '$1-'))).toBeVisible();
+    await expect(this.hearingsSectionHeading).toBeVisible();
+    await expect(this.addNewHearingButton).toBeVisible();
+  }
+
+  // Check your answers when no hearing is added: nothing to check, and the event summary is left empty.
+  async assertEmptyCheckYourAnswers(): Promise<void> {
+    await expect(this.eventHeading).toBeVisible();
+    await expect(this.checkYourAnswersHeading).toBeVisible();
+    await expect(this.eventSummary).toHaveValue('');
+    await expect(this.eventDescription).toHaveValue('');
   }
 
   async addHearing(details: ConsentedHearingDetails): Promise<void> {
