@@ -10,15 +10,28 @@ import { ContestedEvents, CaseType, PayloadPath } from '../../../config/case-dat
 import { ReplacementAction } from '../../../types/replacement-action';
 import { ADD_A_HEARING, APPLICATION_ISSUE_DATE, APPROVE_ORDERS_DATA, ISSUE_APPLICATION, PROCESS_ORDER_DATA } from '../../PayloadMutator';
 import { DateHelper } from '../../DateHelper';
+import { DocumentClient } from '../DocumentClient';
 
 export class ContestedEventApi {
 
   private static async updateCaseWorkerSteps(
     caseId: string,
-    steps: { event: string; payload?: string; replacements?: ReplacementAction[] }[]
+    steps: {
+    event: string;
+    payload?: string;
+    replacements?: ReplacementAction[];
+    uniqueDocument?: boolean;
+  }[]
   ): Promise<any> {
     let response;
     for (const step of steps) {
+      const caseDocument = step.uniqueDocument
+        ? await new DocumentClient(
+          config.caseWorker.email,
+          config.caseWorker.password
+        ).uploadCaseDocument(CaseType.Contested)
+        : undefined;
+
       response = await ccdApi.updateCaseInCcd(
         config.caseWorker.email,
         config.caseWorker.password,
@@ -26,7 +39,8 @@ export class ContestedEventApi {
         CaseType.Contested,
         step.event,
         step.payload || '',
-        step.replacements || []
+        step.replacements || [],
+        caseDocument
       );
     }
     return response;
@@ -323,6 +337,52 @@ export class ContestedEventApi {
     await this.caseWorkerIssueApplication(caseId);
     await this.updateCaseWorkerSteps(caseId, [
       { event: ContestedEvents.allocateToJudge.ccdCallback }
+    ]);
+  }
+
+  static async caseworkerConsentOrderApplication(
+    caseId: string
+  ): Promise<void> {
+    await this.updateCaseWorkerSteps(caseId, [
+      {
+        event: ContestedEvents.consentOrder.ccdCallback,
+        payload: PayloadPath.Contested.consentOrderApplication,
+        uniqueDocument: true
+      }
+    ]);
+  }
+
+  static async caseworkerCreateGeneralOrderConsent(
+    caseId: string
+  ): Promise<void> {
+    await this.updateCaseWorkerSteps(caseId, [
+      {
+        event: ContestedEvents.createGeneralOrderConsent.ccdCallback,
+        payload: PayloadPath.Contested.generalOrderConsent,
+        uniqueDocument: true
+      }
+    ]);
+  }
+
+  static async caseworkerRespondToConsentOrder(
+    caseId: string
+  ): Promise<void> {
+    await this.updateCaseWorkerSteps(caseId, [
+      {
+        event: ContestedEvents.respondToConsentOrder.ccdCallback,
+        payload: PayloadPath.Contested.respondToConsentOrder,
+        uniqueDocument: true
+      }
+    ]);
+  }
+
+  static async caseworkerAssignToJudgeConsent(
+    caseId: string
+  ): Promise<void> {
+    await this.updateCaseWorkerSteps(caseId, [
+      {
+        event: ContestedEvents.assignToJudgeConsent.ccdCallback
+      }
     ]);
   }
 
