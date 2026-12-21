@@ -97,7 +97,16 @@ export class ConsentedEventApi {
     ], config.ctsc_admin);
   }
 
-  static async judgeRefuseOrder(caseId: string): Promise<void> {
+  // With otherReason, the order is refused with only the Other reason ticked and its text box filled in.
+  // Without it, the payload's reason is used.
+  static async judgeRefuseOrder(caseId: string, otherReason?: string): Promise<void> {
+    const reasonReplacements: ReplacementAction[] = otherReason
+      ? [
+        { action: 'delete', key: 'orderRefusalOnScreen.orderRefusalV2' },
+        { action: 'insert', key: 'orderRefusalOnScreen.orderRefusalV2[0]', value: 'Other (please specify)' },
+        { action: 'insert', key: 'orderRefusalOnScreen.orderRefusalOther', value: otherReason }
+      ]
+      : [];
     await ccdApi.updateCaseInCcd(
       config.judge.email,
       config.judge.password,
@@ -110,7 +119,8 @@ export class ConsentedEventApi {
           action: 'insert',
           key: 'orderRefusalOnScreen.orderRefusalDate',
           value: DateHelper.getCurrentDate()
-        }
+        },
+        ...reasonReplacements
       ]
     );
   }

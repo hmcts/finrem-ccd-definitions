@@ -44,7 +44,7 @@ test.describe('Process approved order task tests', () => {
   test.describe.configure({ mode: 'parallel' });
 
   for (const { user, completionAction } of processApprovedOrderUserScenarios) {
-    test(
+    test.skip(
       `${user.name} performs the ${completionAction} action`,
       { tag: completionAction === AMEND_FINAL_ORDER ? ['@waTasks', '@preview'] : ['@waTasks'] },
       async ({

@@ -146,6 +146,24 @@ export class ContestedCaseFactory {
     return caseId;
   }
 
+  static async createAndProcessFormACaseUpToConsentOrderApplication(
+    isExpressPilot = false
+  ): Promise<string> {
+    const caseId = await this.createAndProcessFormACaseUpToIssueApplication(isExpressPilot);
+    await ContestedEventApi.caseworkerConsentOrderApplication(caseId);
+    return caseId;
+  }
+
+  static async createAndProcessFormAUpToAssignToJudgeConsent(
+    isExpressPilot = false
+  ): Promise<string> {
+    const caseId = await this.createAndProcessFormACaseUpToConsentOrderApplication(isExpressPilot);
+    await ContestedEventApi.caseworkerCreateGeneralOrderConsent(caseId);
+    await ContestedEventApi.caseworkerRespondToConsentOrder(caseId);
+    await ContestedEventApi.caseworkerAssignToJudgeConsent(caseId);
+    return caseId;
+  }
+
   static async createAndProcessFormACaseUpToCreateFlag(
     isExpressPilot = false
   ): Promise<string> {
