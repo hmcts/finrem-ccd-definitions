@@ -151,7 +151,7 @@ export const applicationNotApprovedFixedHearingData = {
     { cellItem: 'Reason for Refusal', value: '\t\n' +
           'Application should be fixed for hearing on first available date for 20 minutes when the court will consider whether the draft order should be approved. Both parties should attend and if they do not do so the Court may not approve the order' },
     { cellItem: 'Select Judge', value: 'District Judge'},
-    { cellItem: 'Name of Judge', value: 'Lopez'},
+    { cellItem: 'Name of Judge', value: envTestData.JUDGE_SURNAME },
     { cellItem: 'Date of order', value: getFormattedDate()}
   ]
 };
