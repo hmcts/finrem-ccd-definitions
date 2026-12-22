@@ -190,27 +190,14 @@ def getWaTaskConfigPrNumber() {
 
 def setPreviewEnvVars() {
   def githubApi = new GithubAPI(this)
-  env.ENABLE_WA = false
-  env.ENABLE_GS = false
 
-  if (githubApi.checkForLabel(env.BRANCH_NAME, 'pr-values:wa')) {
-    env.ENABLE_WA = true
-  }
-  if (githubApi.checkForLabel(env.BRANCH_NAME, 'pr-values:gs')) {
-    env.ENABLE_GS = true
+  if (githubApi.checkForLabel(env.BRANCH_NAME, 'disable-wa')) {
+    env.ENABLE_WA = false
   }
 }
 
 def getPreviewDefinitionExclusions() {
   def exclusions = ['*-prod.json']
-
-  if (!env.ENABLE_GS?.toBoolean()) {
-    exclusions << '*-gs-nonprod.json'
-  }
-
-  if (!env.ENABLE_WA?.toBoolean()) {
-    exclusions << '*-wa-nonprod.json'
-  }
 
   return exclusions.join(',')
 }
@@ -268,6 +255,8 @@ def branchesToSync = ['ithc']
 properties([
     copyArtifactPermission('*'),
 ])
+
+env.ENABLE_WA = true
 withPipeline("nodejs", product, component) {
   env.FUNCTIONAL_TESTS_WORKERS = 1
 
@@ -287,11 +276,9 @@ withPipeline("nodejs", product, component) {
   }
   afterSuccess('akschartsinstall') {
     onPR {
-      if (env.ENABLE_WA?.toBoolean() || env.ENABLE_GS?.toBoolean()) {
+      if (env.ENABLE_WA?.toBoolean()) {
         setCommonWaPreviewEnvVars()
         setupWaPreviewRoleAssignments()
-      }
-      if (env.ENABLE_WA?.toBoolean()) {
         println """After akschartsinstall upload DMN and BPMN diagrams and setup WA org mappings using ${env.ORG_ROLE_MAPPING_URL}""".stripIndent()
         sh 'chmod -R +x ./bin'
         uploadWaPreviewDmnDefinitions()
@@ -321,20 +308,10 @@ withPipeline("nodejs", product, component) {
       env.EXCLUDE = getPreviewDefinitionExclusions()
       stageWithAgent('Generate Financial Remedy Consented Case config', product) {
         yarnBuilder.yarn("generate-excel-preview-consented")
-        yarnBuilder.yarn("generate-excel-preview-wa-consented")
-        if (env.ENABLE_GS?.toBoolean()) {
-          yarnBuilder.yarn("generate-excel-preview-gs-consented")
-        }
       }
       stageWithAgent('Generate Financial Remedy Contested Case config', product) {
         yarnBuilder.yarn("generate-excel-preview-contested")
-        if (env.ENABLE_WA?.toBoolean()) {
-            yarnBuilder.yarn("copy-preview-xlxs-to-resources-wa")
-        } else if (env.ENABLE_GS?.toBoolean()) {
-            yarnBuilder.yarn("copy-preview-xlxs-to-resources-gs")
-        } else {
-            yarnBuilder.yarn("copy-preview-xlxs-to-resources")
-        }
+        yarnBuilder.yarn("copy-preview-xlxs-to-resources")
       }
 
       env.CCD_ADMIN_URL = "https://admin-web-finrem-ccd-definitions-pr-${CHANGE_ID}.preview.platform.hmcts.net"
