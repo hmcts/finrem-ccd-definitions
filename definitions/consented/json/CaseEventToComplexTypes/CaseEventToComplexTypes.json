@@ -958,5 +958,53 @@
     "CaseFieldID": "pensionCollection",
     "ListElementCode": "uploadedDocument",
     "DisplayContext": "MANDATORY"
+  },
+  {
+    "LiveFrom": "22/12/2026",
+    "ID": "FR_amendApplicationDetails_to_childrenInfoCollection",
+    "CaseEventID": "FR_amendApplicationDetails",
+    "CaseFieldID": "childrenInfo",
+    "ListElementCode": "name",
+    "DisplayContext": "MANDATORY"
+  },
+  {
+    "LiveFrom": "22/12/2026",
+    "ID": "FR_amendApplicationDetails_to_childrenInfoCollection",
+    "CaseEventID": "FR_amendApplicationDetails",
+    "CaseFieldID": "childrenInfo",
+    "ListElementCode": "dateOfBirth",
+    "DisplayContext": "MANDATORY"
+  },
+  {
+    "LiveFrom": "22/12/2026",
+    "ID": "FR_amendApplicationDetails_to_childrenInfoCollection",
+    "CaseEventID": "FR_amendApplicationDetails",
+    "CaseFieldID": "childrenInfo",
+    "ListElementCode": "gender",
+    "DisplayContext": "MANDATORY"
+  },
+  {
+    "LiveFrom": "22/12/2026",
+    "ID": "FR_amendApplicationDetails_to_childrenInfoCollection",
+    "CaseEventID": "FR_amendApplicationDetails",
+    "CaseFieldID": "childrenInfo",
+    "ListElementCode": "relationshipToApplicant",
+    "DisplayContext": "MANDATORY"
+  },
+  {
+    "LiveFrom": "22/12/2026",
+    "ID": "FR_amendApplicationDetails_to_childrenInfoCollection",
+    "CaseEventID": "FR_amendApplicationDetails",
+    "CaseFieldID": "childrenInfo",
+    "ListElementCode": "relationshipToRespondent",
+    "DisplayContext": "MANDATORY"
+  },
+  {
+    "LiveFrom": "22/12/2026",
+    "ID": "FR_amendApplicationDetails_to_childrenInfoCollection",
+    "CaseEventID": "FR_amendApplicationDetails",
+    "CaseFieldID": "childrenInfo",
+    "ListElementCode": "countryOfResidence",
+    "DisplayContext": "MANDATORY"
   }
 ]
