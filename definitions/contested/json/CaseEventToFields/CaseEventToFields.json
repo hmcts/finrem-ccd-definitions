@@ -5941,18 +5941,18 @@
     "ShowSummaryChangeOption": "Y"
   },
   {
-  "LiveFrom": "01/01/2017",
-  "CaseTypeID": "FinancialRemedyContested",
-  "CaseEventID": "FR_generalOrder",
-  "CaseFieldID": "generalOrderCreatedBy",
-  "PageFieldDisplayOrder": 2,
-  "DisplayContext": "MANDATORY",
-  "PageID": 1,
-  "PageDisplayOrder": 1,
-  "PageColumnNumber": 1,
-  "CallBackURLMidEvent": "${CCD_DEF_COS_URL}/case-orchestration/documents/preview-general-order",
-  "CallBackURLMidEvent_1": "3,4,5",
-  "ShowSummaryChangeOption": "Y"
+    "LiveFrom": "01/01/2017",
+    "CaseTypeID": "FinancialRemedyContested",
+    "CaseEventID": "FR_generalOrder",
+    "CaseFieldID": "generalOrderCreatedBy",
+    "PageFieldDisplayOrder": 2,
+    "DisplayContext": "MANDATORY",
+    "PageID": 1,
+    "PageDisplayOrder": 1,
+    "PageColumnNumber": 1,
+    "CallBackURLMidEvent": "${CCD_DEF_COS_URL}/case-orchestration/ccdMidEvent",
+    "CallBackURLMidEvent_1": "3,4,5",
+    "ShowSummaryChangeOption": "Y"
   },
   {
     "LiveFrom": "01/01/2017",
@@ -6884,7 +6884,7 @@
     "PageID": 1,
     "PageDisplayOrder": 1,
     "PageColumnNumber": 1,
-    "CallBackURLMidEvent": "${CCD_DEF_COS_URL}/case-orchestration/documents/preview-general-order",
+    "CallBackURLMidEvent": "${CCD_DEF_COS_URL}/case-orchestration/ccdMidEvent",
     "CallBackURLMidEvent_1": "3,4,5",
     "ShowSummaryChangeOption": "N"
   },
