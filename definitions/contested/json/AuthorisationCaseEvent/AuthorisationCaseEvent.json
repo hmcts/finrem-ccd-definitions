@@ -2329,5 +2329,47 @@
     "CaseEventID": "CUI_respondentUploadDocuments",
     "UserRole": "[RESPONDENT]",
     "CRUD": "CR"
+  },
+  {
+    "LiveFrom": "23/12/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "CaseEventID": "FR_manageApplicantLipAccess",
+    "UserRole": "caseworker-divorce-financialremedy-courtadmin",
+    "CRUD": "CRUD"
+  },
+  {
+    "LiveFrom": "23/12/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "CaseEventID": "FR_manageApplicantLipAccess",
+    "UserRole": "[APPSOLICITOR]",
+    "CRUD": "R"
+  },
+  {
+    "LiveFrom": "23/12/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "CaseEventID": "FR_manageApplicantLipAccess",
+    "UserRole": "caseworker-divorce-financialremedy-judiciary",
+    "CRUD": "R"
+  },
+  {
+    "LiveFrom": "23/12/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "CaseEventID": "FR_manageRespondentLipAccess",
+    "UserRole": "caseworker-divorce-financialremedy-courtadmin",
+    "CRUD": "CRUD"
+  },
+  {
+    "LiveFrom": "23/12/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "CaseEventID": "FR_manageRespondentLipAccess",
+    "UserRole": "[RESPSOLICITOR]",
+    "CRUD": "R"
+  },
+  {
+    "LiveFrom": "23/12/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "CaseEventID": "FR_manageRespondentLipAccess",
+    "UserRole": "caseworker-divorce-financialremedy-judiciary",
+    "CRUD": "R"
   }
 ]

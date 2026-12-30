@@ -9257,5 +9257,50 @@
     "SecurityClassification": "Public",
     "Searchable": "N",
     "CategoryID": "hearingNotices"
+  },
+  {
+    "LiveFrom": "23/12/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "ID": "lipAccessCodeEmailGuidance",
+    "Label": "A new access code will be generated and sent to the email address currently recorded on the case. If an updated email address is provided, the access code will be sent to that email address instead.",
+    "FieldType": "Label",
+    "SecurityClassification": "Public",
+    "Searchable": "N"
+  },
+  {
+    "LiveFrom": "23/12/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "ID": "manageApplicantLipAccessCurrentEmailLabel",
+    "Label": "Current Applicant Email Address: **${applicantEmail}**",
+    "FieldType": "Label",
+    "SecurityClassification": "Public",
+    "Searchable": "N"
+  },
+  {
+    "LiveFrom": "23/12/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "ID": "manageApplicantLipAccessUpdateEmailQuestion",
+    "Label": "Do you need to update the Applicant’s email address?",
+    "FieldType": "YesOrNo",
+    "SecurityClassification": "Public",
+    "Searchable": "N"
+  },
+  {
+    "LiveFrom": "23/12/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "ID": "manageRespondentLipAccessCurrentEmailLabel",
+    "Label": "Current Respondent Email Address: **${respondentEmail}**",
+    "FieldType": "Label",
+    "SecurityClassification": "Public",
+    "Searchable": "N"
+  },
+  {
+    "LiveFrom": "23/12/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "ID": "manageRespondentLipAccessUpdateEmailQuestion",
+    "Label": "Do you need to update the Respondent’s email address?",
+    "FieldType": "YesOrNo",
+    "SecurityClassification": "Public",
+    "Searchable": "N"
   }
 ]

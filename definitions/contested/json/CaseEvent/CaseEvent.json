@@ -1559,5 +1559,39 @@
     "SecurityClassification": "Public",
     "ShowSummary": "Y",
     "ShowEventNotes": "Y"
+  },
+  {
+    "LiveFrom": "23/12/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "ID": "FR_manageApplicantLipAccess",
+    "Name": "Manage Applicant LiP Access",
+    "Description": "Manage Applicant LiP Access",
+    "DisplayOrder": 164,
+    "PreConditionState(s)": "*",
+    "PostConditionState": "*",
+    "CallBackURLAboutToSubmitEvent": "${CCD_DEF_COS_URL}/case-orchestration/ccdAboutToSubmitEvent",
+    "CallBackURLSubmittedEvent": "${CCD_DEF_COS_URL}/case-orchestration/ccdSubmittedEvent",
+    "RetriesTimeoutURLSubmittedEvent": "0",
+    "SecurityClassification": "Public",
+    "EventEnablingCondition": "applicantRepresented!=\"Yes\" AND hearings=\"*\"",
+    "ShowSummary": "Y",
+    "ShowEventNotes": "N"
+  },
+  {
+    "LiveFrom": "23/12/2026",
+    "CaseTypeID": "FinancialRemedyContested",
+    "ID": "FR_manageRespondentLipAccess",
+    "Name": "Manage Respondent LiP Access",
+    "Description": "Manage Respondent LiP Access",
+    "DisplayOrder": 165,
+    "PreConditionState(s)": "*",
+    "PostConditionState": "*",
+    "CallBackURLAboutToSubmitEvent": "${CCD_DEF_COS_URL}/case-orchestration/ccdAboutToSubmitEvent",
+    "CallBackURLSubmittedEvent": "${CCD_DEF_COS_URL}/case-orchestration/ccdSubmittedEvent",
+    "RetriesTimeoutURLSubmittedEvent": "0",
+    "SecurityClassification": "Public",
+    "EventEnablingCondition": "respondentRepresented!=\"Yes\" AND hearings=\"*\"",
+    "ShowSummary": "Y",
+    "ShowEventNotes": "N"
   }
 ]
