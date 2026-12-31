@@ -1471,5 +1471,21 @@
     "ElementLabel": "Is the intervener currently a resident in a refuge?",
     "SecurityClassification": "Public",
     "Searchable": "N"
+  },
+  {
+    "LiveFrom": "31/12/2026",
+    "ID": "BulkScanEnvelope",
+    "ListElementCode": "id",
+    "FieldType": "Text",
+    "ElementLabel": "ID",
+    "SecurityClassification": "Public"
+  },
+  {
+    "LiveFrom": "31/12/2026",
+    "ID": "BulkScanEnvelope",
+    "ListElementCode": "action",
+    "FieldType": "Text",
+    "ElementLabel": "Action",
+    "SecurityClassification": "Public"
   }
 ]
